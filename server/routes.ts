@@ -101,3 +101,105 @@ const slideBackgroundSchema = z.object({
   type: z.enum(['solid', 'gradient', 'image']),
   color: z.string().max(40),
   gradientType: z.enum(['linear', 'radial']).optional(),
+  gradientStart: z.string().max(40).optional(),
+  gradientEnd: z.string().max(40).optional(),
+  gradientAngle: z.number().min(0).max(360).optional(),
+  imageUrl: z.string().max(500).optional(),
+  imageOpacity: z.number().min(0).max(1).optional(),
+});
+
+const slideSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().max(140),
+  background: slideBackgroundSchema,
+  elements: z.array(z.record(z.string(), z.unknown())).max(150),
+  notes: z.string().max(8000).default(''),
+});
+
+const presentationCreateSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required.').max(140),
+  description: z.string().max(400).default(''),
+  category: z.string().max(60).default('Business'),
+  themeId: z.string().max(80).default('obsidian-violet'),
+  themeSnapshot: z.record(z.string(), z.unknown()).optional(),
+  dimensions: dimensionsSchema.default({ width: 1280, height: 720, preset: 'widescreen' }),
+  slides: z.array(slideSchema).min(1).max(100),
+});
+
+const presentationUpdateSchema = z.object({
+  title: z.string().trim().min(1).max(140).optional(),
+  description: z.string().max(400).optional(),
+  category: z.string().max(60).optional(),
+  themeId: z.string().max(80).optional(),
+  themeSnapshot: z.record(z.string(), z.unknown()).optional(),
+  dimensions: dimensionsSchema.optional(),
+  slides: z.array(slideSchema).min(1).max(100).optional(),
+});
+
+const customThemeSchema = z.object({
+  name: z.string().trim().min(2).max(60),
+  description: z.string().max(180).default('Custom studio theme'),
+  palette: z.object({
+    background: z.string().max(30),
+    surface: z.string().max(30),
+    accent: z.string().max(30),
+    accentSoft: z.string().max(30),
+    text: z.string().max(30),
+    muted: z.string().max(30),
+    border: z.string().max(30),
+    chartColors: z.array(z.string().max(30)).min(1).max(8),
+  }),
+  fonts: z.object({
+    heading: z.string().max(80),
+    body: z.string().max(80),
+  }),
+  slideBg: slideBackgroundSchema,
+});
+
+function sanitizeSlides(slides: z.infer<typeof slideSchema>[]): Presentation['slides'] {
+  return slides.map((s) => {
+    const cleanBg = {
+      ...s.background,
+      imageUrl: s.background.imageUrl ? sanitizeImageUrl(s.background.imageUrl) : undefined,
+    };
+    const cleanElements = s.elements.map((el) => {
+      const copy = { ...el } as Record<string, unknown>;
+      if (copy.type === 'image' && typeof copy.src === 'string') {
+        copy.src = sanitizeImageUrl(copy.src);
+      }
+      return copy;
+    });
+    return {
+      id: s.id || generateId('sld'),
+      title: s.title || 'Untitled Slide',
+      background: cleanBg,
+      elements: cleanElements as unknown as Presentation['slides'][number]['elements'],
+      notes: s.notes || '',
+    };
+  });
+}
+
+function createStarterDeckForUser(ownerId: string): Presentation {
+  const now = new Date().toISOString();
+  return {
+    id: generateId('deck'),
+    ownerId,
+    title: 'Q1 Product Strategy Review',
+    description: 'Editable sample presentation created with your SlideForge workspace.',
+    category: 'Business',
+    themeId: 'obsidian-violet',
+    dimensions: { width: 1280, height: 720, preset: 'widescreen' },
+    createdAt: now,
+    updatedAt: now,
+    slides: [
+      {
+        id: generateId('sld'),
+        title: 'Title Slide',
+        background: {
+          type: 'gradient',
+          color: '#1c1921',
+          gradientType: 'linear',
+          gradientStart: '#1c1921',
+          gradientEnd: '#3b1d5e',
+          gradientAngle: 135,
+        },
