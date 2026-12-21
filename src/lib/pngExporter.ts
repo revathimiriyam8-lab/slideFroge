@@ -171,3 +171,89 @@ function drawLine(ctx: CanvasRenderingContext2D, el: LineElement): void {
     y2 = el.y + el.height;
   } else if (el.direction === 'diagonalDown') {
     x1 = el.x;
+    y1 = el.y;
+    x2 = el.x + el.width;
+    y2 = el.y + el.height;
+  } else if (el.direction === 'diagonalUp') {
+    x1 = el.x;
+    y1 = el.y + el.height;
+    x2 = el.x + el.width;
+    y2 = el.y;
+  }
+
+  ctx.beginPath();
+  ctx.strokeStyle = el.stroke;
+  ctx.lineWidth = el.strokeWidth;
+  if (el.dashStyle === 'dashed') ctx.setLineDash([10, 6]);
+  else if (el.dashStyle === 'dotted') ctx.setLineDash([3, 5]);
+  else ctx.setLineDash([]);
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const drawHead = (ax: number, ay: number, fx: number, fy: number) => {
+    const angle = Math.atan2(ay - fy, ax - fx);
+    const len = Math.max(10, el.strokeWidth * 4);
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - len * Math.cos(angle - Math.PI / 6), ay - len * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(ax - len * Math.cos(angle + Math.PI / 6), ay - len * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fillStyle = el.stroke;
+    ctx.fill();
+  };
+  if (el.arrowEnd) drawHead(x2, y2, x1, y1);
+  if (el.arrowStart) drawHead(x1, y1, x2, y2);
+}
+
+function drawChart(ctx: CanvasRenderingContext2D, el: ChartElement): void {
+  if (el.backgroundColor && el.backgroundColor !== 'transparent') {
+    ctx.fillStyle = el.backgroundColor;
+    drawRoundedRect(ctx, el.x, el.y, el.width, el.height, el.borderRadius ?? 14);
+    ctx.fill();
+  }
+  ctx.font = '700 18px "Bricolage Grotesque", sans-serif';
+  ctx.fillStyle = el.textColor;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(el.title, el.x + 22, el.y + 18, el.width - 44);
+
+  const cx = el.x + 48;
+  const cy = el.y + 62;
+  const cw = Math.max(40, el.width - 78);
+  const ch = Math.max(40, el.height - (el.showLegend ? 114 : 90));
+  const maxVal = Math.max(1, ...el.series.flatMap((s) => s.values));
+
+  if (el.chartType === 'pie' || el.chartType === 'donut') {
+    const primary = el.series[0];
+    if (!primary) return;
+    const total = Math.max(1, primary.values.reduce((a, b) => a + Math.max(0, b), 0));
+    const px = el.x + el.width * 0.35;
+    const py = cy + ch * 0.5;
+    const radius = Math.min(cw * 0.34, ch * 0.44);
+    const palette = ['#6d28d9', '#9333ea', '#c4b5fd', '#4a4354', '#a78bfa', '#7e22ce'];
+    let angle = -Math.PI / 2;
+    primary.values.forEach((v, i) => {
+      const slice = (Math.max(0, v) / total) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.arc(px, py, radius, angle, angle + slice);
+      ctx.closePath();
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.fill();
+      angle += slice;
+    });
+    if (el.chartType === 'donut') {
+      ctx.beginPath();
+      ctx.arc(px, py, radius * 0.55, 0, Math.PI * 2);
+      ctx.fillStyle = el.backgroundColor || '#ffffff';
+      ctx.fill();
+    }
+    el.labels.forEach((lbl, i) => {
+      const ly = cy + 16 + i * 28;
+      ctx.fillStyle = palette[i % palette.length];
+      ctx.fillRect(el.x + el.width * 0.62, ly + 3, 12, 12);
+      ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = el.textColor;
+      ctx.fillText(`${lbl} (${primary.values[i] ?? 0})`, el.x + el.width * 0.62 + 20, ly);
