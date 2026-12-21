@@ -1,3 +1,6 @@
 {
   "name": "SlideForge",
   "description": "A browser-based presentation design studio to create, edit, organize, preview, present, import, and export slide decks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
