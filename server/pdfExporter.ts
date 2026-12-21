@@ -427,3 +427,89 @@ function drawChart(doc: PDFKit.PDFDocument, el: ChartElement): void {
       doc
         .font('Helvetica')
         .fontSize(9)
+        .fillColor(isValidHex(el.textColor))
+        .text(lbl, chartX + i * groupW, chartY + chartH + 6, { width: groupW, align: 'center' });
+    });
+  }
+
+  if (el.showLegend && chartType !== 'pie' && chartType !== 'donut') {
+    let lx = x + 18;
+    const ly = y + height - 20;
+    series.forEach((s) => {
+      doc.rect(lx, ly + 2, 8, 8).fill(isValidHex(s.color));
+      doc.font('Helvetica').fontSize(9).fillColor(isValidHex(el.textColor)).text(s.name, lx + 12, ly, {
+        width: 100,
+      });
+      lx += 96;
+    });
+  }
+
+  doc.restore();
+}
+
+function drawTable(doc: PDFKit.PDFDocument, el: TableElement): void {
+  const rows = el.rows || [];
+  if (rows.length === 0) return;
+  const cols = Math.max(1, ...rows.map((r) => r.length));
+  const cellW = el.width / cols;
+  const cellH = el.height / rows.length;
+  const fontSize = Math.max(8, el.fontSize || 12);
+
+  doc.save();
+  rows.forEach((row, rIdx) => {
+    const isHeader = el.headerRow && rIdx === 0;
+    const bg = isHeader ? el.headerBg : rIdx % 2 === 0 ? el.cellBg : el.altRowBg;
+    const fg = isHeader ? el.headerColor : el.cellColor;
+
+    for (let cIdx = 0; cIdx < cols; cIdx++) {
+      const cx = el.x + cIdx * cellW;
+      const cy = el.y + rIdx * cellH;
+      doc.rect(cx, cy, cellW, cellH).fill(isValidHex(bg));
+      doc
+        .rect(cx, cy, cellW, cellH)
+        .lineWidth(0.75)
+        .strokeColor(isValidHex(el.borderColor || '#e4dee9'))
+        .stroke();
+      doc
+        .font(isHeader ? 'Helvetica-Bold' : 'Helvetica')
+        .fontSize(fontSize)
+        .fillColor(isValidHex(fg))
+        .text(row[cIdx] ?? '', cx + 8, cy + Math.max(4, (cellH - fontSize * 1.2) / 2), {
+          width: Math.max(8, cellW - 16),
+          height: Math.max(8, cellH - 8),
+          ellipsis: true,
+        });
+    }
+  });
+  doc.restore();
+}
+
+function drawElement(
+  doc: PDFKit.PDFDocument,
+  el: SlideElement,
+  ownerId: string,
+  assets: AssetRecord[]
+): void {
+  doc.save();
+  const opacity = typeof el.opacity === 'number' ? Math.max(0, Math.min(1, el.opacity)) : 1;
+  doc.opacity(opacity);
+
+  if (el.rotation) {
+    const cx = el.x + el.width / 2;
+    const cy = el.y + el.height / 2;
+    doc.rotate(el.rotation, { origin: [cx, cy] });
+  }
+
+  if (el.type === 'shape') {
+    drawShape(doc, el);
+  } else if (el.type === 'line') {
+    drawLine(doc, el);
+  } else if (el.type === 'text') {
+    drawTextElement(doc, el);
+  } else if (el.type === 'chart') {
+    drawChart(doc, el);
+  } else if (el.type === 'table') {
+    drawTable(doc, el);
+  } else if (el.type === 'image') {
+    const imgPath = resolveLocalImagePath(el.src, ownerId, assets);
+    if (imgPath) {
