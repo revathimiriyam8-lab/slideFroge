@@ -513,3 +513,88 @@ function drawElement(
   } else if (el.type === 'image') {
     const imgPath = resolveLocalImagePath(el.src, ownerId, assets);
     if (imgPath) {
+      try {
+        if (el.borderRadius > 0) {
+          doc.roundedRect(el.x, el.y, el.width, el.height, el.borderRadius).clip();
+        }
+        if (el.objectFit === 'contain') {
+          doc.image(imgPath, el.x, el.y, { fit: [el.width, el.height], align: 'center', valign: 'center' });
+        } else {
+          doc.image(imgPath, el.x, el.y, { cover: [el.width, el.height], align: 'center', valign: 'center' });
+        }
+      } catch {
+        doc.rect(el.x, el.y, el.width, el.height).stroke('#d1c7dd');
+      }
+    } else {
+      doc.roundedRect(el.x, el.y, el.width, el.height, 8).fill('#f4f1f8');
+      doc.font('Helvetica').fontSize(10).fillColor('#6f667d').text(el.alt || 'Image', el.x + 8, el.y + el.height / 2 - 5, {
+        width: el.width - 16,
+        align: 'center',
+      });
+    }
+  } else if (el.type === 'icon') {
+    if (el.backgroundColor && !isTransparent(el.backgroundColor)) {
+      doc
+        .roundedRect(el.x, el.y, el.width, el.height, el.borderRadius ?? 12)
+        .fill(isValidHex(el.backgroundColor));
+    }
+    doc
+      .circle(el.x + el.width / 2, el.y + el.height / 2, Math.min(el.width, el.height) * 0.24)
+      .lineWidth(2)
+      .strokeColor(isValidHex(el.color))
+      .stroke();
+    doc
+      .font('Helvetica')
+      .fontSize(8)
+      .fillColor(isValidHex(el.color))
+      .text(el.iconName.slice(0, 2).toUpperCase(), el.x, el.y + el.height / 2 - 4, {
+        width: el.width,
+        align: 'center',
+      });
+  }
+
+  doc.restore();
+}
+
+export function generatePresentationPdf(
+  presentation: Presentation,
+  ownerId: string,
+  assets: AssetRecord[]
+): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const w = Math.max(320, Math.min(2400, presentation.dimensions?.width || 1280));
+    const h = Math.max(240, Math.min(1800, presentation.dimensions?.height || 720));
+
+    const doc = new PDFDocument({
+      autoFirstPage: false,
+      info: {
+        Title: presentation.title,
+        Author: 'SlideForge',
+        Subject: presentation.description || 'SlideForge Presentation',
+      },
+      compress: true,
+    });
+
+    const chunks: Buffer[] = [];
+    doc.on('data', (chunk: Buffer) => chunks.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    const slides = presentation.slides && presentation.slides.length > 0 ? presentation.slides : [];
+    if (slides.length === 0) {
+      doc.addPage({ size: [w, h], margin: 0 });
+      doc.rect(0, 0, w, h).fill('#faf9f7');
+      doc.font('Helvetica-Bold').fontSize(28).fillColor('#1c1921').text(presentation.title, 80, h / 2 - 20);
+    } else {
+      for (const slide of slides) {
+        doc.addPage({ size: [w, h], margin: 0 });
+        drawSlideBackground(doc, slide, w, h, ownerId, assets);
+        for (const el of slide.elements || []) {
+          drawElement(doc, el, ownerId, assets);
+        }
+      }
+    }
+
+    doc.end();
+  });
+}
