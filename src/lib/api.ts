@@ -70,3 +70,75 @@ export const api = {
         body: JSON.stringify(payload),
       }),
     login: (payload: { email: string; password: string }) =>
+      apiFetch<{ user: PublicUser; token: string }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    logout: () => apiFetch<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
+    updateProfile: (payload: { name: string; roleTitle: string; bio: string }) =>
+      apiFetch<{ user: PublicUser }>('/api/auth/profile', {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+  },
+  preferences: {
+    get: () => apiFetch<{ preferences: UserPreferences }>('/api/preferences'),
+    update: (payload: Omit<UserPreferences, 'userId'>) =>
+      apiFetch<{ preferences: UserPreferences }>('/api/preferences', {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+  },
+  presentations: {
+    list: () => apiFetch<{ presentations: Presentation[] }>('/api/presentations'),
+    get: (id: string) => apiFetch<{ presentation: Presentation }>(`/api/presentations/${encodeURIComponent(id)}`),
+    create: (payload: {
+      title: string;
+      description: string;
+      category: string;
+      themeId: string;
+      themeSnapshot?: ThemeDefinition;
+      dimensions: Presentation['dimensions'];
+      slides: Presentation['slides'];
+    }) =>
+      apiFetch<{ presentation: Presentation }>('/api/presentations', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    update: (
+      id: string,
+      payload: Partial<
+        Pick<
+          Presentation,
+          'title' | 'description' | 'category' | 'themeId' | 'themeSnapshot' | 'dimensions' | 'slides'
+        >
+      >
+    ) =>
+      apiFetch<{ presentation: Presentation }>(`/api/presentations/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      }),
+    delete: (id: string) =>
+      apiFetch<{ ok: boolean }>(`/api/presentations/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }),
+    duplicate: (id: string) =>
+      apiFetch<{ presentation: Presentation }>(`/api/presentations/${encodeURIComponent(id)}/duplicate`, {
+        method: 'POST',
+      }),
+    importJson: (payload: unknown) =>
+      apiFetch<{ presentation: Presentation }>('/api/presentations/import', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    exportPdf: async (id: string, fallbackTitle: string): Promise<void> => {
+      const headers = new Headers({ 'X-Requested-With': 'SlideForge' });
+      if (memoryToken) headers.set('Authorization', `Bearer ${memoryToken}`);
+      const res = await fetch(`/api/presentations/${encodeURIComponent(id)}/export/pdf`, {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+      });
+      if (!res.ok) {
+        let message = 'PDF export failed.';
+        try {
