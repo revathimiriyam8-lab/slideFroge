@@ -1023,3 +1023,105 @@ export function createApiRouter(): express.Router {
 
     const safePath = resolveSafeChildPath(UPLOADS_DIR, req.user!.id, asset.filename);
     if (safePath && fs.existsSync(safePath)) {
+      try {
+        fs.unlinkSync(safePath);
+      } catch {
+        // Proceed with metadata removal
+      }
+    }
+    all.splice(idx, 1);
+    saveAssets(all);
+    res.json({ ok: true });
+  });
+
+  // ---------------- WORKSPACE BACKUP & RESTORE ----------------
+  router.get('/backup/export', requireAuth, (req: AuthedRequest, res) => {
+    const backup = {
+      format: 'slideforge-backup' as const,
+      version: 1 as const,
+      exportedAt: new Date().toISOString(),
+      preferences: getUserPreferences(req.user!.id),
+      themes: getCustomThemes().filter((t) => t.ownerId === req.user!.id),
+      presentations: getPresentations().filter((p) => p.ownerId === req.user!.id),
+    };
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', 'attachment; filename="slideforge-workspace-backup.json"');
+    res.send(JSON.stringify(backup, null, 2));
+  });
+
+  router.post('/backup/restore', requireAuth, (req: AuthedRequest, res) => {
+    const body = req.body;
+    if (!body || body.format !== 'slideforge-backup' || !Array.isArray(body.presentations)) {
+      res.status(400).json({ error: 'Invalid SlideForge backup file.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    let restoredDecks = 0;
+    let restoredThemes = 0;
+
+    if (Array.isArray(body.themes)) {
+      const allThemes = getCustomThemes();
+      for (const rawTheme of body.themes) {
+        const parsedTheme = customThemeSchema.safeParse(rawTheme);
+        if (parsedTheme.success) {
+          allThemes.push({
+            id: generateId('thm'),
+            name: parsedTheme.data.name,
+            description: parsedTheme.data.description,
+            isCustom: true,
+            ownerId: req.user!.id,
+            createdAt: now,
+            palette: parsedTheme.data.palette,
+            fonts: parsedTheme.data.fonts,
+            slideBg: {
+              ...parsedTheme.data.slideBg,
+              imageUrl: parsedTheme.data.slideBg.imageUrl
+                ? sanitizeImageUrl(parsedTheme.data.slideBg.imageUrl)
+                : undefined,
+            },
+          });
+          restoredThemes++;
+        }
+      }
+      saveCustomThemes(allThemes);
+    }
+
+    const allDecks = getPresentations();
+    for (const rawDeck of body.presentations) {
+      const parsedDeck = presentationCreateSchema.safeParse(rawDeck);
+      if (parsedDeck.success) {
+        allDecks.push({
+          id: generateId('deck'),
+          ownerId: req.user!.id,
+          title: parsedDeck.data.title,
+          description: parsedDeck.data.description,
+          category: parsedDeck.data.category,
+          themeId: parsedDeck.data.themeId,
+          themeSnapshot: parsedDeck.data.themeSnapshot as unknown as ThemeDefinition | undefined,
+          dimensions: parsedDeck.data.dimensions,
+          slides: sanitizeSlides(parsedDeck.data.slides).map((s) => ({
+            ...s,
+            id: generateId('sld'),
+            elements: s.elements.map((el) => ({ ...el, id: generateId('el') })),
+          })),
+          createdAt: now,
+          updatedAt: now,
+        });
+        restoredDecks++;
+      }
+    }
+    savePresentations(allDecks);
+
+    if (body.preferences) {
+      const parsedPrefs = preferencesSchema.safeParse(body.preferences);
+      if (parsedPrefs.success) {
+        upsertUserPreferences({ userId: req.user!.id, ...parsedPrefs.data });
+      }
+    }
+
+    res.json({ ok: true, restoredDecks, restoredThemes });
+  });
+
+  return router;
+}
