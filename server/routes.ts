@@ -818,3 +818,106 @@ export function createApiRouter(): express.Router {
       title: parsed.data.title,
       description: parsed.data.description,
       category: parsed.data.category,
+      themeId: parsed.data.themeId,
+      themeSnapshot: parsed.data.themeSnapshot as unknown as ThemeDefinition | undefined,
+      dimensions: parsed.data.dimensions,
+      slides: sanitizeSlides(parsed.data.slides).map((s) => ({
+        ...s,
+        id: generateId('sld'),
+        elements: s.elements.map((el) => ({ ...el, id: generateId('el') })),
+      })),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const all = getPresentations();
+    all.push(imported);
+    savePresentations(all);
+    res.status(201).json({ presentation: imported });
+  });
+
+  router.post('/presentations/:id/export/pdf', requireAuth, async (req: AuthedRequest, res) => {
+    const deck = getPresentations().find(
+      (p) => p.id === req.params.id && p.ownerId === req.user!.id
+    );
+    if (!deck) {
+      res.status(404).json({ error: 'Presentation not found.' });
+      return;
+    }
+    try {
+      const assets = getAssets().filter((a) => a.ownerId === req.user!.id);
+      const pdfBuffer = await generatePresentationPdf(deck, req.user!.id, assets);
+      const safeFilename = deck.title
+        .toLowerCase()
+        .replace(/[^a-z0-9-_]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'slideforge-deck';
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}.pdf"`);
+      res.send(pdfBuffer);
+    } catch {
+      res.status(500).json({ error: 'Failed to generate PDF presentation.' });
+    }
+  });
+
+  // ---------------- CUSTOM THEMES ----------------
+  router.get('/themes', requireAuth, (req: AuthedRequest, res) => {
+    const mine = getCustomThemes().filter((t) => t.ownerId === req.user!.id);
+    res.json({ themes: mine });
+  });
+
+  router.post('/themes', requireAuth, (req: AuthedRequest, res) => {
+    const parsed = customThemeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid theme definition.' });
+      return;
+    }
+
+    const theme: ThemeDefinition = {
+      id: generateId('thm'),
+      name: parsed.data.name,
+      description: parsed.data.description,
+      isCustom: true,
+      ownerId: req.user!.id,
+      createdAt: new Date().toISOString(),
+      palette: parsed.data.palette,
+      fonts: parsed.data.fonts,
+      slideBg: {
+        ...parsed.data.slideBg,
+        imageUrl: parsed.data.slideBg.imageUrl
+          ? sanitizeImageUrl(parsed.data.slideBg.imageUrl)
+          : undefined,
+      },
+    };
+    const all = getCustomThemes();
+    all.push(theme);
+    saveCustomThemes(all);
+    res.status(201).json({ theme });
+  });
+
+  router.delete('/themes/:id', requireAuth, (req: AuthedRequest, res) => {
+    const all = getCustomThemes();
+    const idx = all.findIndex((t) => t.id === req.params.id && t.ownerId === req.user!.id);
+    if (idx < 0) {
+      res.status(404).json({ error: 'Custom theme not found.' });
+      return;
+    }
+    all.splice(idx, 1);
+    saveCustomThemes(all);
+    res.json({ ok: true });
+  });
+
+  // ---------------- ASSETS ----------------
+  router.get('/assets', requireAuth, (req: AuthedRequest, res) => {
+    const mineAssets = getAssets()
+      .filter((a) => a.ownerId === req.user!.id)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    const mineDecks = getPresentations().filter((p) => p.ownerId === req.user!.id);
+    const usageCounts = collectAssetIdsFromPresentations(mineDecks);
+    const enriched = mineAssets.map((a) => ({
+      ...a,
+      usageCount: usageCounts[a.id] || 0,
+    }));
+    res.json({ assets: enriched });
+  });
+
+  router.post('/assets/upload', requireAuth, (req: AuthedRequest, res) => {
