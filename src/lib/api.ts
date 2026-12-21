@@ -142,3 +142,75 @@ export const api = {
       if (!res.ok) {
         let message = 'PDF export failed.';
         try {
+          const d = await res.json();
+          if (d?.error) message = d.error;
+        } catch {
+          // ignore
+        }
+        throw new ApiError(message, res.status);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const slug = fallbackTitle.toLowerCase().replace(/[^a-z0-9-_]+/g, '-').replace(/^-+|-+$/g, '') || 'presentation';
+      a.download = `${slug}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+  },
+  themes: {
+    list: () => apiFetch<{ themes: ThemeDefinition[] }>('/api/themes'),
+    create: (payload: Omit<ThemeDefinition, 'id' | 'isCustom' | 'ownerId' | 'createdAt'>) =>
+      apiFetch<{ theme: ThemeDefinition }>('/api/themes', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }),
+    delete: (id: string) =>
+      apiFetch<{ ok: boolean }>(`/api/themes/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }),
+  },
+  assets: {
+    list: () => apiFetch<{ assets: EnrichedAsset[] }>('/api/assets'),
+    upload: (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      return apiFetch<{ asset: EnrichedAsset }>('/api/assets/upload', {
+        method: 'POST',
+        body: formData,
+      });
+    },
+    delete: (id: string) =>
+      apiFetch<{ ok: boolean }>(`/api/assets/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      }),
+  },
+  backup: {
+    exportAll: async (): Promise<void> => {
+      const headers = new Headers({ 'X-Requested-With': 'SlideForge' });
+      if (memoryToken) headers.set('Authorization', `Bearer ${memoryToken}`);
+      const res = await fetch('/api/backup/export', {
+        headers,
+        credentials: 'include',
+      });
+      if (!res.ok) throw new ApiError('Failed to export backup.', res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `slideforge-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+    restore: (backup: WorkspaceBackup) =>
+      apiFetch<{ ok: boolean; restoredDecks: number; restoredThemes: number }>('/api/backup/restore', {
+        method: 'POST',
+        body: JSON.stringify(backup),
+      }),
+  },
+};
