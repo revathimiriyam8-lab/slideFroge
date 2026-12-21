@@ -196,3 +196,69 @@ export interface Presentation {
   dimensions: SlideDimensions;
   slides: Slide[];
   createdAt: string;
+  updatedAt: string;
+}
+
+export type TemplateCategory =
+  | 'Business'
+  | 'Education'
+  | 'Project Proposal'
+  | 'Portfolio'
+  | 'Marketing'
+  | 'Research'
+  | 'Pitch Deck'
+  | 'Personal';
+
+export interface PresentationTemplate {
+  id: string;
+  title: string;
+  category: TemplateCategory;
+  description: string;
+  themeId: string;
+  dimensions: SlideDimensions;
+  slides: Slide[];
+}
+
+export interface PublicUser {
+  id: string;
+  name: string;
+  email: string;
+  roleTitle: string;
+  bio: string;
+  createdAt: string;
+}
+
+export interface UserPreferences {
+  userId: string;
+  defaultDimensionPreset: DimensionPreset;
+  defaultCustomWidth: number;
+  defaultCustomHeight: number;
+  defaultThemeId: string;
+  snapToGrid: boolean;
+  gridSize: number;
+  showSmartGuides: boolean;
+  autoSaveSeconds: number;
+  defaultZoom: number;
+}
+
+export interface AssetRecord {
+  id: string;
+  ownerId: string;
+  originalName: string;
+  filename: string;
+  mimeType: string;
+  size: number;
+  width?: number;
+  height?: number;
+  url: string;
+  createdAt: string;
+}
+
+export interface WorkspaceBackup {
+  format: 'slideforge-backup';
+  version: 1;
+  exportedAt: string;
+  preferences?: Partial<UserPreferences>;
+  themes: ThemeDefinition[];
+  presentations: Presentation[];
+}
