@@ -921,3 +921,105 @@ export function createApiRouter(): express.Router {
   });
 
   router.post('/assets/upload', requireAuth, (req: AuthedRequest, res) => {
+    upload.single('file')(req, res, (err: unknown) => {
+      if (err) {
+        const message =
+          err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE'
+            ? 'File exceeds the 5 MB upload limit.'
+            : err instanceof Error
+              ? err.message
+              : 'Upload failed.';
+        res.status(400).json({ error: message });
+        return;
+      }
+
+      const file = req.file;
+      if (!file) {
+        res.status(400).json({ error: 'Select an image file to upload.' });
+        return;
+      }
+
+      const ext = ALLOWED_MIME_EXT[file.mimetype];
+      if (!ext || !validateImageMagicBytes(file.buffer, file.mimetype)) {
+        res.status(400).json({ error: 'Invalid image file content or unsupported format.' });
+        return;
+      }
+
+      const userDir = resolveSafeChildPath(UPLOADS_DIR, req.user!.id);
+      if (!userDir) {
+        res.status(400).json({ error: 'Invalid storage path.' });
+        return;
+      }
+      if (!fs.existsSync(userDir)) {
+        fs.mkdirSync(userDir, { recursive: true });
+      }
+
+      const assetId = generateId('ast');
+      const storedFilename = `${assetId}${ext}`;
+      const targetPath = resolveSafeChildPath(userDir, storedFilename);
+      if (!targetPath) {
+        res.status(400).json({ error: 'Invalid target filename.' });
+        return;
+      }
+
+      fs.writeFileSync(targetPath, file.buffer);
+
+      const safeOriginal = path.basename(file.originalname || storedFilename).slice(0, 120);
+      const record: AssetRecord = {
+        id: assetId,
+        ownerId: req.user!.id,
+        originalName: safeOriginal,
+        filename: storedFilename,
+        mimeType: file.mimetype,
+        size: file.size,
+        url: `/api/assets/${assetId}/file`,
+        createdAt: new Date().toISOString(),
+      };
+
+      const all = getAssets();
+      all.push(record);
+      saveAssets(all);
+      res.status(201).json({ asset: { ...record, usageCount: 0 } });
+    });
+  });
+
+  router.get('/assets/:id/file', requireAuth, (req: AuthedRequest, res) => {
+    const asset = getAssets().find(
+      (a) => a.id === req.params.id && a.ownerId === req.user!.id
+    );
+    if (!asset) {
+      res.status(404).json({ error: 'Asset not found.' });
+      return;
+    }
+    const safePath = resolveSafeChildPath(UPLOADS_DIR, req.user!.id, asset.filename);
+    if (!safePath || !fs.existsSync(safePath)) {
+      res.status(404).json({ error: 'Asset file missing on disk.' });
+      return;
+    }
+    res.setHeader('Content-Type', asset.mimeType);
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.sendFile(safePath);
+  });
+
+  router.delete('/assets/:id', requireAuth, (req: AuthedRequest, res) => {
+    const all = getAssets();
+    const idx = all.findIndex((a) => a.id === req.params.id && a.ownerId === req.user!.id);
+    if (idx < 0) {
+      res.status(404).json({ error: 'Asset not found.' });
+      return;
+    }
+    const asset = all[idx];
+    const mineDecks = getPresentations().filter((p) => p.ownerId === req.user!.id);
+    const usageCounts = collectAssetIdsFromPresentations(mineDecks);
+    const count = usageCounts[asset.id] || 0;
+    if (count > 0 && req.query.force !== 'true') {
+      res.status(409).json({
+        error: `This image is currently used in ${count} slide element${count === 1 ? '' : 's'}. Remove it from those slides first.`,
+        usageCount: count,
+      });
+      return;
+    }
+
+    const safePath = resolveSafeChildPath(UPLOADS_DIR, req.user!.id, asset.filename);
+    if (safePath && fs.existsSync(safePath)) {
