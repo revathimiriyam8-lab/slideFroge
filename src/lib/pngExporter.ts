@@ -257,3 +257,90 @@ function drawChart(ctx: CanvasRenderingContext2D, el: ChartElement): void {
       ctx.font = '500 13px "Plus Jakarta Sans", sans-serif';
       ctx.fillStyle = el.textColor;
       ctx.fillText(`${lbl} (${primary.values[i] ?? 0})`, el.x + el.width * 0.62 + 20, ly);
+    });
+    return;
+  }
+
+  if (el.showGrid) {
+    ctx.strokeStyle = 'rgba(128,120,145,0.22)';
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const gy = cy + (ch * g) / 4;
+      ctx.beginPath();
+      ctx.moveTo(cx, gy);
+      ctx.lineTo(cx + cw, gy);
+      ctx.stroke();
+    }
+  }
+
+  if (el.chartType === 'line' || el.chartType === 'area') {
+    el.series.forEach((s) => {
+      const pts = s.values.map((v, i) => ({
+        x: cx + (s.values.length > 1 ? (i * cw) / (s.values.length - 1) : cw / 2),
+        y: cy + ch - (Math.max(0, v) / maxVal) * ch,
+      }));
+      if (pts.length < 2) return;
+      if (el.chartType === 'area') {
+        ctx.save();
+        ctx.globalAlpha = 0.2;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, cy + ch);
+        pts.forEach((p) => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(pts[pts.length - 1].x, cy + ch);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      pts.slice(1).forEach((p) => ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+      pts.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+      });
+    });
+    ctx.font = '500 12px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = el.textColor;
+    ctx.textAlign = 'center';
+    el.labels.forEach((lbl, i) => {
+      const lx = cx + (el.labels.length > 1 ? (i * cw) / (el.labels.length - 1) : cw / 2);
+      ctx.fillText(lbl, lx, cy + ch + 10);
+    });
+  } else {
+    const groupW = cw / Math.max(1, el.labels.length);
+    const barW = Math.max(8, (groupW * 0.66) / Math.max(1, el.series.length) - 4);
+    el.labels.forEach((lbl, i) => {
+      const gx = cx + i * groupW + groupW * 0.17;
+      el.series.forEach((s, si) => {
+        const val = s.values[i] ?? 0;
+        const bh = Math.max(2, (Math.max(0, val) / maxVal) * ch);
+        const bx = gx + si * (barW + 4);
+        ctx.fillStyle = s.color;
+        drawRoundedRect(ctx, bx, cy + ch - bh, barW, bh, 4);
+        ctx.fill();
+        if (el.showValues) {
+          ctx.font = '500 11px "IBM Plex Mono", monospace';
+          ctx.fillStyle = el.textColor;
+          ctx.textAlign = 'center';
+          ctx.fillText(String(val), bx + barW / 2, cy + ch - bh - 16);
+        }
+      });
+      ctx.font = '500 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = el.textColor;
+      ctx.textAlign = 'center';
+      ctx.fillText(lbl, cx + i * groupW + groupW / 2, cy + ch + 10);
+    });
+  }
+
+  if (el.showLegend) {
+    let lx = el.x + 22;
+    const ly = el.y + el.height - 26;
+    ctx.textAlign = 'left';
+    el.series.forEach((s) => {
+      ctx.fillStyle = s.color;
