@@ -430,3 +430,89 @@ async function drawElement(ctx: CanvasRenderingContext2D, el: SlideElement): Pro
         ctx.drawImage(img, el.x + (el.width - w) / 2, el.y + (el.height - h) / 2, w, h);
       }
       ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+export async function renderSlideToPngBlob(
+  slide: Slide,
+  dimensions: SlideDimensions,
+  scale = 2
+): Promise<Blob> {
+  const canvas = document.createElement('canvas');
+  canvas.width = dimensions.width * scale;
+  canvas.height = dimensions.height * scale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas 2D context unavailable.');
+  ctx.scale(scale, scale);
+
+  const bg = slide.background;
+  if (bg.type === 'gradient' && bg.gradientStart && bg.gradientEnd) {
+    if (bg.gradientType === 'radial') {
+      const grad = ctx.createRadialGradient(
+        dimensions.width / 2,
+        dimensions.height / 2,
+        10,
+        dimensions.width / 2,
+        dimensions.height / 2,
+        Math.max(dimensions.width, dimensions.height) * 0.7
+      );
+      grad.addColorStop(0, bg.gradientStart);
+      grad.addColorStop(1, bg.gradientEnd);
+      ctx.fillStyle = grad;
+    } else {
+      const rad = (((bg.gradientAngle ?? 135) - 90) * Math.PI) / 180;
+      const cx = dimensions.width / 2;
+      const cy = dimensions.height / 2;
+      const len = Math.hypot(dimensions.width, dimensions.height) / 2;
+      const grad = ctx.createLinearGradient(
+        cx - Math.cos(rad) * len,
+        cy - Math.sin(rad) * len,
+        cx + Math.cos(rad) * len,
+        cy + Math.sin(rad) * len
+      );
+      grad.addColorStop(0, bg.gradientStart);
+      grad.addColorStop(1, bg.gradientEnd);
+      ctx.fillStyle = grad;
+    }
+    ctx.fillRect(0, 0, dimensions.width, dimensions.height);
+  } else {
+    ctx.fillStyle = bg.color || '#ffffff';
+    ctx.fillRect(0, 0, dimensions.width, dimensions.height);
+    if (bg.type === 'image' && bg.imageUrl) {
+      const img = await loadImage(bg.imageUrl);
+      if (img) {
+        ctx.save();
+        ctx.globalAlpha = bg.imageOpacity ?? 1;
+        const s = Math.max(dimensions.width / img.width, dimensions.height / img.height);
+        const w = img.width * s;
+        const h = img.height * s;
+        ctx.drawImage(img, (dimensions.width - w) / 2, (dimensions.height - h) / 2, w, h);
+        ctx.restore();
+      }
+    }
+  }
+
+  for (const el of slide.elements) {
+    await drawElement(ctx, el);
+  }
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Failed to encode PNG image.'));
+    }, 'image/png');
+  });
+}
+
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
