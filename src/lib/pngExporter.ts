@@ -85,3 +85,89 @@ function drawText(ctx: CanvasRenderingContext2D, el: TextElement): void {
   if (el.verticalAlign === 'middle') {
     startY = el.y + Math.max(pad, (el.height - totalH) / 2);
   } else if (el.verticalAlign === 'bottom') {
+    startY = el.y + Math.max(pad, el.height - pad - totalH);
+  }
+
+  lines.forEach((line, idx) => {
+    let tx = el.x + pad;
+    if (el.textAlign === 'center') {
+      ctx.textAlign = 'center';
+      tx = el.x + el.width / 2;
+    } else if (el.textAlign === 'right') {
+      ctx.textAlign = 'right';
+      tx = el.x + el.width - pad;
+    } else {
+      ctx.textAlign = 'left';
+    }
+    const ty = startY + idx * lineH;
+    ctx.fillText(line, tx, ty, maxWidth);
+    if (el.textDecoration === 'underline') {
+      const m = ctx.measureText(line).width;
+      const ux = el.textAlign === 'center' ? tx - m / 2 : el.textAlign === 'right' ? tx - m : tx;
+      ctx.fillRect(ux, ty + el.fontSize + 2, m, Math.max(1, el.fontSize / 16));
+    }
+  });
+}
+
+function drawShape(ctx: CanvasRenderingContext2D, el: ShapeElement): void {
+  const { x, y, width, height, shape } = el;
+  ctx.beginPath();
+  if (shape === 'circle' || shape === 'ellipse') {
+    ctx.ellipse(x + width / 2, y + height / 2, width / 2, height / 2, 0, 0, Math.PI * 2);
+  } else if (shape === 'triangle') {
+    ctx.moveTo(x + width / 2, y);
+    ctx.lineTo(x + width, y + height);
+    ctx.lineTo(x, y + height);
+    ctx.closePath();
+  } else if (shape === 'diamond') {
+    ctx.moveTo(x + width / 2, y);
+    ctx.lineTo(x + width, y + height / 2);
+    ctx.lineTo(x + width / 2, y + height);
+    ctx.lineTo(x, y + height / 2);
+    ctx.closePath();
+  } else if (shape === 'star') {
+    const cx = x + width / 2;
+    const cy = y + height / 2;
+    const outerR = Math.min(width, height) / 2;
+    const innerR = outerR * 0.45;
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = (Math.PI / 5) * i - Math.PI / 2;
+      if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    ctx.closePath();
+  } else {
+    drawRoundedRect(ctx, x, y, width, height, el.borderRadius ?? (shape === 'roundedRect' ? 14 : 0));
+  }
+
+  if (el.fill && el.fill !== 'transparent') {
+    ctx.fillStyle = el.fill;
+    ctx.fill();
+  }
+  if (el.stroke && el.stroke !== 'transparent' && el.strokeWidth > 0) {
+    ctx.strokeStyle = el.stroke;
+    ctx.lineWidth = el.strokeWidth;
+    ctx.stroke();
+  }
+  if (el.text && el.text.trim()) {
+    ctx.font = `${el.fontWeight ?? 500} ${el.fontSize ?? 18}px "Plus Jakarta Sans", sans-serif`;
+    ctx.fillStyle = el.textColor || '#1c1921';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(el.text, x + width / 2, y + height / 2, Math.max(20, width - 16));
+  }
+}
+
+function drawLine(ctx: CanvasRenderingContext2D, el: LineElement): void {
+  let x1 = el.x;
+  let y1 = el.y + el.height / 2;
+  let x2 = el.x + el.width;
+  let y2 = el.y + el.height / 2;
+  if (el.direction === 'vertical') {
+    x1 = el.x + el.width / 2;
+    y1 = el.y;
+    x2 = x1;
+    y2 = el.y + el.height;
+  } else if (el.direction === 'diagonalDown') {
+    x1 = el.x;
