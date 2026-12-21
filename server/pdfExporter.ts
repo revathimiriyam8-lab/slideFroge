@@ -84,3 +84,89 @@ function resolveLocalImagePath(
     return null;
   }
   return null;
+}
+
+function drawGradientBackground(
+  doc: PDFKit.PDFDocument,
+  w: number,
+  h: number,
+  startHex: string,
+  endHex: string,
+  angleDeg = 135
+): void {
+  const start = isValidHex(startHex);
+  const end = isValidHex(endHex);
+  const r1 = parseInt(start.slice(1, 3), 16);
+  const g1 = parseInt(start.slice(3, 5), 16);
+  const b1 = parseInt(start.slice(5, 7), 16);
+  const r2 = parseInt(end.slice(1, 3), 16);
+  const g2 = parseInt(end.slice(3, 5), 16);
+  const b2 = parseInt(end.slice(5, 7), 16);
+
+  const steps = 40;
+  const rad = ((angleDeg - 90) * Math.PI) / 180;
+  const verticalBias = Math.abs(Math.sin(rad)) >= Math.abs(Math.cos(rad));
+
+  for (let i = 0; i < steps; i++) {
+    const t = i / (steps - 1);
+    const r = Math.round(r1 + (r2 - r1) * t);
+    const g = Math.round(g1 + (g2 - g1) * t);
+    const b = Math.round(b1 + (b2 - b1) * t);
+    const hex = `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+    if (verticalBias) {
+      const stripH = h / steps + 1;
+      doc.rect(0, (i * h) / steps, w, stripH).fill(hex);
+    } else {
+      const stripW = w / steps + 1;
+      doc.rect((i * w) / steps, 0, stripW, h).fill(hex);
+    }
+  }
+}
+
+function drawSlideBackground(
+  doc: PDFKit.PDFDocument,
+  slide: Slide,
+  w: number,
+  h: number,
+  ownerId: string,
+  assets: AssetRecord[]
+): void {
+  const bg = slide.background;
+  if (bg.type === 'gradient' && bg.gradientStart && bg.gradientEnd) {
+    drawGradientBackground(doc, w, h, bg.gradientStart, bg.gradientEnd, bg.gradientAngle ?? 135);
+    return;
+  }
+  doc.rect(0, 0, w, h).fill(isValidHex(bg.color || '#ffffff'));
+  if (bg.type === 'image' && bg.imageUrl) {
+    const imgPath = resolveLocalImagePath(bg.imageUrl, ownerId, assets);
+    if (imgPath) {
+      try {
+        doc.save();
+        doc.opacity(Math.max(0.05, Math.min(1, bg.imageOpacity ?? 1)));
+        doc.image(imgPath, 0, 0, { cover: [w, h], align: 'center', valign: 'center' });
+        doc.restore();
+      } catch {
+        // Skip unsupported image encoding gracefully
+      }
+    }
+  }
+}
+
+function drawShape(doc: PDFKit.PDFDocument, el: ShapeElement): void {
+  const { x, y, width, height, shape } = el;
+  const hasFill = !isTransparent(el.fill);
+  const hasStroke = !isTransparent(el.stroke) && el.strokeWidth > 0;
+
+  doc.save();
+  if (shape === 'circle' || shape === 'ellipse') {
+    doc.ellipse(x + width / 2, y + height / 2, width / 2, height / 2);
+  } else if (shape === 'triangle') {
+    doc
+      .moveTo(x + width / 2, y)
+      .lineTo(x + width, y + height)
+      .lineTo(x, y + height)
+      .closePath();
+  } else if (shape === 'diamond') {
+    doc
+      .moveTo(x + width / 2, y)
+      .lineTo(x + width, y + height / 2)
