@@ -130,3 +130,69 @@ export interface ChartElement extends BaseElement {
   showValues: boolean;
   borderRadius: number;
 }
+
+export interface TableElement extends BaseElement {
+  type: 'table';
+  rows: string[][];
+  headerRow: boolean;
+  headerBg: string;
+  headerColor: string;
+  cellBg: string;
+  altRowBg: string;
+  cellColor: string;
+  borderColor: string;
+  fontSize: number;
+}
+
+export type SlideElement =
+  | TextElement
+  | ShapeElement
+  | LineElement
+  | IconElement
+  | ImageElement
+  | ChartElement
+  | TableElement;
+
+export interface Slide {
+  id: string;
+  title: string;
+  background: SlideBackground;
+  elements: SlideElement[];
+  notes: string;
+}
+
+export interface ThemeDefinition {
+  id: string;
+  name: string;
+  description: string;
+  isCustom?: boolean;
+  ownerId?: string;
+  createdAt?: string;
+  palette: {
+    background: string;
+    surface: string;
+    accent: string;
+    accentSoft: string;
+    text: string;
+    muted: string;
+    border: string;
+    chartColors: string[];
+  };
+  fonts: {
+    heading: string;
+    body: string;
+  };
+  slideBg: SlideBackground;
+}
+
+export interface Presentation {
+  id: string;
+  ownerId: string;
+  title: string;
+  description: string;
+  category: string;
+  themeId: string;
+  themeSnapshot?: ThemeDefinition;
+  dimensions: SlideDimensions;
+  slides: Slide[];
+  createdAt: string;
