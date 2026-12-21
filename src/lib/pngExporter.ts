@@ -344,3 +344,89 @@ function drawChart(ctx: CanvasRenderingContext2D, el: ChartElement): void {
     ctx.textAlign = 'left';
     el.series.forEach((s) => {
       ctx.fillStyle = s.color;
+      ctx.fillRect(lx, ly + 2, 10, 10);
+      ctx.font = '500 12px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = el.textColor;
+      ctx.fillText(s.name, lx + 16, ly);
+      lx += 110;
+    });
+  }
+}
+
+function drawTable(ctx: CanvasRenderingContext2D, el: TableElement): void {
+  const rows = el.rows;
+  if (!rows.length) return;
+  const cols = Math.max(1, ...rows.map((r) => r.length));
+  const cellW = el.width / cols;
+  const cellH = el.height / rows.length;
+
+  rows.forEach((row, r) => {
+    const isHead = el.headerRow && r === 0;
+    const bg = isHead ? el.headerBg : r % 2 === 0 ? el.cellBg : el.altRowBg;
+    const fg = isHead ? el.headerColor : el.cellColor;
+    for (let c = 0; c < cols; c++) {
+      const cx = el.x + c * cellW;
+      const cy = el.y + r * cellH;
+      ctx.fillStyle = bg;
+      ctx.fillRect(cx, cy, cellW, cellH);
+      ctx.strokeStyle = el.borderColor;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(cx, cy, cellW, cellH);
+      ctx.font = `${isHead ? 600 : 400} ${el.fontSize}px "Plus Jakarta Sans", sans-serif`;
+      ctx.fillStyle = fg;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(row[c] ?? '', cx + 12, cy + cellH / 2, Math.max(10, cellW - 24));
+    }
+  });
+}
+
+async function drawElement(ctx: CanvasRenderingContext2D, el: SlideElement): Promise<void> {
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, el.opacity ?? 1));
+  if (el.rotation) {
+    const cx = el.x + el.width / 2;
+    const cy = el.y + el.height / 2;
+    ctx.translate(cx, cy);
+    ctx.rotate((el.rotation * Math.PI) / 180);
+    ctx.translate(-cx, -cy);
+  }
+  if (el.type === 'shape') drawShape(ctx, el);
+  else if (el.type === 'line') drawLine(ctx, el);
+  else if (el.type === 'text') drawText(ctx, el);
+  else if (el.type === 'chart') drawChart(ctx, el);
+  else if (el.type === 'table') drawTable(ctx, el);
+  else if (el.type === 'icon') {
+    if (el.backgroundColor && el.backgroundColor !== 'transparent') {
+      ctx.fillStyle = el.backgroundColor;
+      drawRoundedRect(ctx, el.x, el.y, el.width, el.height, el.borderRadius ?? 12);
+      ctx.fill();
+    }
+    ctx.strokeStyle = el.color;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(el.x + el.width / 2, el.y + el.height / 2, Math.min(el.width, el.height) * 0.25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.font = '700 13px "IBM Plex Mono", monospace';
+    ctx.fillStyle = el.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(el.iconName.slice(0, 2).toUpperCase(), el.x + el.width / 2, el.y + el.height / 2);
+  } else if (el.type === 'image') {
+    const img = await loadImage(el.src);
+    if (img) {
+      ctx.save();
+      drawRoundedRect(ctx, el.x, el.y, el.width, el.height, el.borderRadius ?? 0);
+      ctx.clip();
+      if (el.objectFit === 'contain') {
+        const scale = Math.min(el.width / img.width, el.height / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, el.x + (el.width - w) / 2, el.y + (el.height - h) / 2, w, h);
+      } else {
+        const scale = Math.max(el.width / img.width, el.height / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, el.x + (el.width - w) / 2, el.y + (el.height - h) / 2, w, h);
+      }
+      ctx.restore();
