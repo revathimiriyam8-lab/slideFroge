@@ -613,3 +613,106 @@ export function createApiRouter(): express.Router {
   });
 
   router.post('/auth/login', (req, res) => {
+    const parsed = loginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid login credentials.' });
+      return;
+    }
+
+    const email = parsed.data.email.toLowerCase();
+    const users = getUsers();
+    const user = users.find((u) => u.email.toLowerCase() === email);
+    if (!user || !verifyPassword(parsed.data.password, user.passwordHash)) {
+      res.status(401).json({ error: 'Incorrect email or password.' });
+      return;
+    }
+
+    const token = createSessionToken(user.id);
+    setSessionCookie(req, res, token);
+    res.json({ user: toPublicUser(user), token });
+  });
+
+  router.post('/auth/logout', (req, res) => {
+    clearSessionCookie(req, res);
+    res.json({ ok: true });
+  });
+
+  router.get('/auth/me', requireAuth, (req: AuthedRequest, res) => {
+    res.json({ user: toPublicUser(req.user!) });
+  });
+
+  router.put('/auth/profile', requireAuth, (req: AuthedRequest, res) => {
+    const parsed = profileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid profile data.' });
+      return;
+    }
+
+    const users = getUsers();
+    const idx = users.findIndex((u) => u.id === req.user!.id);
+    if (idx < 0) {
+      res.status(404).json({ error: 'Account not found.' });
+      return;
+    }
+    users[idx] = {
+      ...users[idx],
+      name: parsed.data.name,
+      roleTitle: parsed.data.roleTitle,
+      bio: parsed.data.bio,
+    };
+    saveUsers(users);
+    res.json({ user: toPublicUser(users[idx]) });
+  });
+
+  // ---------------- PREFERENCES ----------------
+  router.get('/preferences', requireAuth, (req: AuthedRequest, res) => {
+    res.json({ preferences: getUserPreferences(req.user!.id) });
+  });
+
+  router.put('/preferences', requireAuth, (req: AuthedRequest, res) => {
+    const parsed = preferencesSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid preferences.' });
+      return;
+    }
+    const nextPrefs: UserPreferences = {
+      userId: req.user!.id,
+      ...parsed.data,
+    };
+    res.json({ preferences: upsertUserPreferences(nextPrefs) });
+  });
+
+  // ---------------- PRESENTATIONS ----------------
+  router.get('/presentations', requireAuth, (req: AuthedRequest, res) => {
+    const mine = getPresentations()
+      .filter((p) => p.ownerId === req.user!.id)
+      .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+    res.json({ presentations: mine });
+  });
+
+  router.post('/presentations', requireAuth, (req: AuthedRequest, res) => {
+    const parsed = presentationCreateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid presentation data.' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const deck: Presentation = {
+      id: generateId('deck'),
+      ownerId: req.user!.id,
+      title: parsed.data.title,
+      description: parsed.data.description,
+      category: parsed.data.category,
+      themeId: parsed.data.themeId,
+      themeSnapshot: parsed.data.themeSnapshot as unknown as ThemeDefinition | undefined,
+      dimensions: parsed.data.dimensions,
+      slides: sanitizeSlides(parsed.data.slides),
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const all = getPresentations();
+    all.push(deck);
+    savePresentations(all);
+    res.status(201).json({ presentation: deck });
