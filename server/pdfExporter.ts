@@ -170,3 +170,89 @@ function drawShape(doc: PDFKit.PDFDocument, el: ShapeElement): void {
     doc
       .moveTo(x + width / 2, y)
       .lineTo(x + width, y + height / 2)
+      .lineTo(x + width / 2, y + height)
+      .lineTo(x, y + height / 2)
+      .closePath();
+  } else if (shape === 'roundedRect' || shape === 'callout' || el.borderRadius > 0) {
+    const r = Math.min(el.borderRadius || (shape === 'roundedRect' ? 14 : 10), width / 2, height / 2);
+    doc.roundedRect(x, y, width, height, r);
+  } else {
+    doc.rect(x, y, width, height);
+  }
+
+  if (hasFill && hasStroke) {
+    doc.lineWidth(el.strokeWidth).fillAndStroke(isValidHex(el.fill), isValidHex(el.stroke));
+  } else if (hasFill) {
+    doc.fill(isValidHex(el.fill));
+  } else if (hasStroke) {
+    doc.lineWidth(el.strokeWidth).stroke(isValidHex(el.stroke));
+  }
+  doc.restore();
+
+  if (el.text && el.text.trim()) {
+    doc.save();
+    const fontSize = Math.max(8, el.fontSize || 16);
+    doc.font(pickPdfFont(undefined, el.fontWeight || 500, false)).fontSize(fontSize);
+    doc.fillColor(isValidHex(el.textColor || '#1c1921'));
+    const align = el.textAlign === 'justify' ? 'justify' : el.textAlign || 'center';
+    const textY = y + Math.max(6, (height - fontSize * 1.3) / 2);
+    doc.text(el.text, x + 8, textY, {
+      width: Math.max(10, width - 16),
+      height: Math.max(10, height - 12),
+      align,
+    });
+    doc.restore();
+  }
+}
+
+function drawLine(doc: PDFKit.PDFDocument, el: LineElement): void {
+  let x1 = el.x;
+  let y1 = el.y + el.height / 2;
+  let x2 = el.x + el.width;
+  let y2 = el.y + el.height / 2;
+
+  if (el.direction === 'vertical') {
+    x1 = el.x + el.width / 2;
+    y1 = el.y;
+    x2 = el.x + el.width / 2;
+    y2 = el.y + el.height;
+  } else if (el.direction === 'diagonalDown') {
+    x1 = el.x;
+    y1 = el.y;
+    x2 = el.x + el.width;
+    y2 = el.y + el.height;
+  } else if (el.direction === 'diagonalUp') {
+    x1 = el.x;
+    y1 = el.y + el.height;
+    x2 = el.x + el.width;
+    y2 = el.y;
+  }
+
+  doc.save();
+  doc.strokeColor(isValidHex(el.stroke)).lineWidth(Math.max(1, el.strokeWidth || 2));
+  if (el.dashStyle === 'dashed') {
+    doc.dash(8, { space: 5 });
+  } else if (el.dashStyle === 'dotted') {
+    doc.dash(2, { space: 4 });
+  }
+  doc.moveTo(x1, y1).lineTo(x2, y2).stroke();
+  doc.undash();
+
+  const drawHead = (ax: number, ay: number, fromX: number, fromY: number) => {
+    const angle = Math.atan2(ay - fromY, ax - fromX);
+    const len = Math.max(8, el.strokeWidth * 4);
+    doc
+      .moveTo(ax, ay)
+      .lineTo(ax - len * Math.cos(angle - Math.PI / 6), ay - len * Math.sin(angle - Math.PI / 6))
+      .lineTo(ax - len * Math.cos(angle + Math.PI / 6), ay - len * Math.sin(angle + Math.PI / 6))
+      .closePath()
+      .fill(isValidHex(el.stroke));
+  };
+
+  if (el.arrowEnd) drawHead(x2, y2, x1, y1);
+  if (el.arrowStart) drawHead(x1, y1, x2, y2);
+  doc.restore();
+}
+
+function drawTextElement(doc: PDFKit.PDFDocument, el: TextElement): void {
+  const pad = el.padding ?? 0;
