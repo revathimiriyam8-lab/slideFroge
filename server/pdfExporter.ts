@@ -256,3 +256,88 @@ function drawLine(doc: PDFKit.PDFDocument, el: LineElement): void {
 
 function drawTextElement(doc: PDFKit.PDFDocument, el: TextElement): void {
   const pad = el.padding ?? 0;
+  if (el.backgroundColor && !isTransparent(el.backgroundColor)) {
+    doc.save();
+    doc
+      .roundedRect(el.x, el.y, el.width, el.height, Math.min(el.borderRadius || 0, 24))
+      .fill(isValidHex(el.backgroundColor));
+    doc.restore();
+  }
+  doc.save();
+  const font = pickPdfFont(el.fontFamily, el.fontWeight, el.fontStyle === 'italic');
+  doc.font(font).fontSize(Math.max(8, el.fontSize));
+  doc.fillColor(isValidHex(el.color));
+  const lineGap = Math.max(0, el.fontSize * ((el.lineHeight || 1.25) - 1.15));
+  const align = el.textAlign === 'justify' ? 'justify' : el.textAlign || 'left';
+  doc.text(el.content || '', el.x + pad, el.y + pad, {
+    width: Math.max(10, el.width - pad * 2),
+    height: Math.max(10, el.height - pad * 2),
+    align,
+    lineGap,
+    underline: el.textDecoration === 'underline',
+  });
+  doc.restore();
+}
+
+function drawChart(doc: PDFKit.PDFDocument, el: ChartElement): void {
+  const { x, y, width, height, labels, series, chartType } = el;
+  if (!isTransparent(el.backgroundColor)) {
+    doc.roundedRect(x, y, width, height, el.borderRadius || 12).fill(isValidHex(el.backgroundColor));
+  }
+  doc.save();
+  doc.font('Helvetica-Bold').fontSize(14).fillColor(isValidHex(el.textColor));
+  doc.text(el.title || 'Chart', x + 18, y + 14, { width: width - 36 });
+
+  const chartX = x + 44;
+  const chartY = y + 48;
+  const chartW = Math.max(40, width - 66);
+  const chartH = Math.max(40, height - (el.showLegend ? 96 : 74));
+
+  const primarySeries = series[0] || { name: 'Series 1', color: '#6d28d9', values: [] };
+  const allVals = series.flatMap((s) => s.values);
+  const maxVal = Math.max(1, ...allVals);
+
+  if (chartType === 'pie' || chartType === 'donut') {
+    const total = Math.max(
+      1,
+      primarySeries.values.reduce((acc, v) => acc + Math.max(0, v), 0)
+    );
+    const cx = x + width * 0.36;
+    const cy = chartY + chartH * 0.5;
+    const radius = Math.min(chartW * 0.35, chartH * 0.45);
+    const palette = ['#6d28d9', '#9333ea', '#c084fc', '#4a4354', '#a78bfa', '#7e22ce'];
+    let startAngle = -Math.PI / 2;
+
+    primarySeries.values.forEach((v, i) => {
+      const slice = (Math.max(0, v) / total) * Math.PI * 2;
+      const steps = Math.max(6, Math.ceil((slice / (Math.PI * 2)) * 48));
+      doc.moveTo(cx, cy);
+      for (let s = 0; s <= steps; s++) {
+        const a = startAngle + (slice * s) / steps;
+        doc.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
+      }
+      doc.closePath().fill(palette[i % palette.length]);
+      startAngle += slice;
+    });
+
+    if (chartType === 'donut') {
+      doc.circle(cx, cy, radius * 0.54).fill(isValidHex(el.backgroundColor || '#ffffff'));
+    }
+
+    // Legend next to pie
+    labels.forEach((lbl, i) => {
+      const ly = chartY + 12 + i * 22;
+      if (ly < y + height - 20) {
+        doc.rect(x + width * 0.63, ly + 2, 10, 10).fill(palette[i % palette.length]);
+        doc
+          .font('Helvetica')
+          .fontSize(10)
+          .fillColor(isValidHex(el.textColor))
+          .text(`${lbl} (${primarySeries.values[i] ?? 0})`, x + width * 0.63 + 16, ly, {
+            width: width * 0.32,
+          });
+      }
+    });
+  } else if (chartType === 'horizontalBar') {
+    const count = Math.max(1, labels.length);
+    const rowH = chartH / count;
