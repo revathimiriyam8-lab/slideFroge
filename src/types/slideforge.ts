@@ -64,3 +64,69 @@ export interface TextElement extends BaseElement {
   borderRadius?: number;
   padding?: number;
 }
+
+export interface ShapeElement extends BaseElement {
+  type: 'shape';
+  shape: ShapeKind;
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
+  borderRadius: number;
+  text?: string;
+  textColor?: string;
+  fontSize?: number;
+  fontWeight?: 400 | 500 | 600 | 700;
+  textAlign?: TextAlign;
+  shadow?: boolean;
+}
+
+export interface LineElement extends BaseElement {
+  type: 'line';
+  stroke: string;
+  strokeWidth: number;
+  dashStyle: 'solid' | 'dashed' | 'dotted';
+  arrowStart: boolean;
+  arrowEnd: boolean;
+  direction: 'horizontal' | 'diagonalDown' | 'diagonalUp' | 'vertical';
+}
+
+export interface IconElement extends BaseElement {
+  type: 'icon';
+  iconName: string;
+  color: string;
+  strokeWidth: number;
+  backgroundColor?: string;
+  borderRadius?: number;
+  padding?: number;
+}
+
+export interface ImageElement extends BaseElement {
+  type: 'image';
+  src: string;
+  alt: string;
+  objectFit: 'cover' | 'contain';
+  borderRadius: number;
+  borderColor?: string;
+  borderWidth?: number;
+  assetId?: string;
+}
+
+export interface ChartSeries {
+  name: string;
+  color: string;
+  values: number[];
+}
+
+export interface ChartElement extends BaseElement {
+  type: 'chart';
+  title: string;
+  chartType: ChartKind;
+  labels: string[];
+  series: ChartSeries[];
+  backgroundColor: string;
+  textColor: string;
+  showGrid: boolean;
+  showLegend: boolean;
+  showValues: boolean;
+  borderRadius: number;
+}
