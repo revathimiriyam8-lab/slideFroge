@@ -716,3 +716,105 @@ export function createApiRouter(): express.Router {
     all.push(deck);
     savePresentations(all);
     res.status(201).json({ presentation: deck });
+  });
+
+  router.get('/presentations/:id', requireAuth, (req: AuthedRequest, res) => {
+    const deck = getPresentations().find(
+      (p) => p.id === req.params.id && p.ownerId === req.user!.id
+    );
+    if (!deck) {
+      res.status(404).json({ error: 'Presentation not found.' });
+      return;
+    }
+    res.json({ presentation: deck });
+  });
+
+  router.put('/presentations/:id', requireAuth, (req: AuthedRequest, res) => {
+    const parsed = presentationUpdateSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid update payload.' });
+      return;
+    }
+
+    const all = getPresentations();
+    const idx = all.findIndex((p) => p.id === req.params.id && p.ownerId === req.user!.id);
+    if (idx < 0) {
+      res.status(404).json({ error: 'Presentation not found.' });
+      return;
+    }
+
+    const existing = all[idx];
+    const updated: Presentation = {
+      ...existing,
+      title: parsed.data.title ?? existing.title,
+      description: parsed.data.description ?? existing.description,
+      category: parsed.data.category ?? existing.category,
+      themeId: parsed.data.themeId ?? existing.themeId,
+      themeSnapshot:
+        (parsed.data.themeSnapshot as unknown as ThemeDefinition | undefined) ??
+        existing.themeSnapshot,
+      dimensions: parsed.data.dimensions ?? existing.dimensions,
+      slides: parsed.data.slides ? sanitizeSlides(parsed.data.slides) : existing.slides,
+      updatedAt: new Date().toISOString(),
+    };
+
+    all[idx] = updated;
+    savePresentations(all);
+    res.json({ presentation: updated });
+  });
+
+  router.delete('/presentations/:id', requireAuth, (req: AuthedRequest, res) => {
+    const all = getPresentations();
+    const idx = all.findIndex((p) => p.id === req.params.id && p.ownerId === req.user!.id);
+    if (idx < 0) {
+      res.status(404).json({ error: 'Presentation not found.' });
+      return;
+    }
+    all.splice(idx, 1);
+    savePresentations(all);
+    res.json({ ok: true });
+  });
+
+  router.post('/presentations/:id/duplicate', requireAuth, (req: AuthedRequest, res) => {
+    const all = getPresentations();
+    const source = all.find((p) => p.id === req.params.id && p.ownerId === req.user!.id);
+    if (!source) {
+      res.status(404).json({ error: 'Presentation not found.' });
+      return;
+    }
+    const now = new Date().toISOString();
+    const clone: Presentation = {
+      ...JSON.parse(JSON.stringify(source)),
+      id: generateId('deck'),
+      ownerId: req.user!.id,
+      title: `${source.title} (Copy)`,
+      createdAt: now,
+      updatedAt: now,
+    };
+    clone.slides = clone.slides.map((s) => ({
+      ...s,
+      id: generateId('sld'),
+      elements: s.elements.map((el) => ({ ...el, id: generateId('el') })),
+    }));
+    all.push(clone);
+    savePresentations(all);
+    res.status(201).json({ presentation: clone });
+  });
+
+  router.post('/presentations/import', requireAuth, (req: AuthedRequest, res) => {
+    const raw = req.body?.presentation ?? req.body;
+    const parsed = presentationCreateSchema.safeParse(raw);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: `Invalid SlideForge JSON format: ${parsed.error.issues[0]?.message || 'Check schema.'}`,
+      });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const imported: Presentation = {
+      id: generateId('deck'),
+      ownerId: req.user!.id,
+      title: parsed.data.title,
+      description: parsed.data.description,
+      category: parsed.data.category,
