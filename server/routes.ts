@@ -511,3 +511,105 @@ function createStarterDeckForUser(ownerId: string): Presentation {
             fontWeight: 700,
             fontStyle: 'normal',
             textDecoration: 'none',
+            textAlign: 'left',
+            verticalAlign: 'middle',
+            lineHeight: 1.15,
+            letterSpacing: -0.5,
+            color: '#1c1921',
+          },
+          {
+            id: generateId('el'),
+            type: 'table',
+            x: 84,
+            y: 162,
+            width: 1112,
+            height: 360,
+            rotation: 0,
+            opacity: 1,
+            headerRow: true,
+            headerBg: '#25212c',
+            headerColor: '#faf9f7',
+            cellBg: '#ffffff',
+            altRowBg: '#f4f1f8',
+            cellColor: '#1c1921',
+            borderColor: '#e4dee9',
+            fontSize: 16,
+            rows: [
+              ['Workstream', 'Lead', 'Target Date', 'Key Deliverable'],
+              ['Design Token Refresh', 'Hannah Brooks', 'Jan 24', 'Updated violet & warm white library'],
+              ['Vector Chart Engine', 'David Park', 'Feb 14', 'Inline editable bar, line, and pie charts'],
+              ['Export Suite', 'Priya Nair', 'Mar 08', 'High-DPI PNG, PDF, and JSON archives'],
+              ['Template Showcase', 'Marco Silva', 'Mar 28', 'Eight domain-specific starter decks'],
+            ],
+          },
+          {
+            id: generateId('el'),
+            type: 'text',
+            x: 84,
+            y: 562,
+            width: 1112,
+            height: 44,
+            rotation: 0,
+            opacity: 1,
+            content: 'Tip: Double-click any text box or select the table to add rows, columns, and edit cell values directly.',
+            fontFamily: 'Plus Jakarta Sans',
+            fontSize: 16,
+            fontWeight: 500,
+            fontStyle: 'italic',
+            textDecoration: 'none',
+            textAlign: 'left',
+            verticalAlign: 'middle',
+            lineHeight: 1.4,
+            letterSpacing: 0,
+            color: '#6d28d9',
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function createApiRouter(): express.Router {
+  const router = express.Router();
+
+  // CSRF check for cookie-authenticated mutating requests
+  router.use(verifyCsrfOnMutation);
+
+  // ---------------- AUTH ROUTES ----------------
+  router.post('/auth/register', (req, res) => {
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid registration data.' });
+      return;
+    }
+
+    const email = parsed.data.email.toLowerCase();
+    const users = getUsers();
+    if (users.some((u) => u.email.toLowerCase() === email)) {
+      res.status(409).json({ error: 'An account with this email already exists.' });
+      return;
+    }
+
+    const newUser = {
+      id: generateId('usr'),
+      name: parsed.data.name,
+      email,
+      passwordHash: hashPassword(parsed.data.password),
+      roleTitle: 'Presentation Designer',
+      bio: '',
+      createdAt: new Date().toISOString(),
+    };
+    users.push(newUser);
+    saveUsers(users);
+
+    // Seed one rich starter deck owned by this new user
+    const decks = getPresentations();
+    decks.push(createStarterDeckForUser(newUser.id));
+    savePresentations(decks);
+
+    const token = createSessionToken(newUser.id);
+    setSessionCookie(req, res, token);
+    res.status(201).json({ user: toPublicUser(newUser), token });
+  });
+
+  router.post('/auth/login', (req, res) => {
