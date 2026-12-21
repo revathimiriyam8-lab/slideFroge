@@ -78,3 +78,43 @@
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    size: landscape;
+    margin: 0.25in;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sf-no-print {
+    display: none !important;
+  }
+
+  .sf-print-only {
+    display: block !important;
+  }
+
+  .sf-print-slide-page {
+    break-after: page;
+    page-break-after: always;
+    box-shadow: none !important;
+    border: 1px solid #d4d4d8 !important;
+    margin: 0 auto 12pt auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .sf-print-slide-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}
