@@ -341,3 +341,89 @@ function drawChart(doc: PDFKit.PDFDocument, el: ChartElement): void {
   } else if (chartType === 'horizontalBar') {
     const count = Math.max(1, labels.length);
     const rowH = chartH / count;
+    labels.forEach((lbl, i) => {
+      const val = primarySeries.values[i] ?? 0;
+      const barW = Math.max(2, (Math.max(0, val) / maxVal) * (chartW - 60));
+      const ry = chartY + i * rowH + rowH * 0.2;
+      doc
+        .font('Helvetica')
+        .fontSize(9)
+        .fillColor(isValidHex(el.textColor))
+        .text(lbl, x + 16, ry + 2, { width: 68, align: 'right' });
+      doc
+        .roundedRect(x + 92, ry, barW, Math.max(8, rowH * 0.56), 3)
+        .fill(isValidHex(primarySeries.color || '#6d28d9'));
+      if (el.showValues) {
+        doc.text(String(val), x + 98 + barW, ry + 2, { width: 40 });
+      }
+    });
+  } else if (chartType === 'line' || chartType === 'area') {
+    if (el.showGrid) {
+      doc.strokeColor('#e4dee9').lineWidth(0.7);
+      for (let g = 0; g <= 4; g++) {
+        const gy = chartY + (chartH * g) / 4;
+        doc.moveTo(chartX, gy).lineTo(chartX + chartW, gy).stroke();
+      }
+    }
+    series.forEach((s) => {
+      const pts = s.values.map((v, i) => ({
+        px: chartX + (s.values.length > 1 ? (i * chartW) / (s.values.length - 1) : chartW / 2),
+        py: chartY + chartH - (Math.max(0, v) / maxVal) * chartH,
+      }));
+      if (pts.length >= 2) {
+        doc.save();
+        if (chartType === 'area') {
+          doc.opacity(0.18).moveTo(pts[0].px, chartY + chartH);
+          pts.forEach((p) => doc.lineTo(p.px, p.py));
+          doc.lineTo(pts[pts.length - 1].px, chartY + chartH).closePath().fill(isValidHex(s.color));
+        }
+        doc.restore();
+        doc.strokeColor(isValidHex(s.color)).lineWidth(2.4);
+        doc.moveTo(pts[0].px, pts[0].py);
+        pts.slice(1).forEach((p) => doc.lineTo(p.px, p.py));
+        doc.stroke();
+        pts.forEach((p) => {
+          doc.circle(p.px, p.py, 3.5).fill(isValidHex(s.color));
+        });
+      }
+    });
+    labels.forEach((lbl, i) => {
+      const lx = chartX + (labels.length > 1 ? (i * chartW) / (labels.length - 1) : chartW / 2) - 24;
+      doc.font('Helvetica').fontSize(9).fillColor(isValidHex(el.textColor)).text(lbl, lx, chartY + chartH + 6, {
+        width: 48,
+        align: 'center',
+      });
+    });
+  } else {
+    // Vertical Bar Chart
+    if (el.showGrid) {
+      doc.strokeColor('#e4dee9').lineWidth(0.7);
+      for (let g = 0; g <= 4; g++) {
+        const gy = chartY + (chartH * g) / 4;
+        doc.moveTo(chartX, gy).lineTo(chartX + chartW, gy).stroke();
+      }
+    }
+    const groupW = chartW / Math.max(1, labels.length);
+    const barGap = 4;
+    const seriesCount = Math.max(1, series.length);
+    const barW = Math.max(6, (groupW * 0.68 - barGap * (seriesCount - 1)) / seriesCount);
+
+    labels.forEach((lbl, i) => {
+      const groupStart = chartX + i * groupW + groupW * 0.16;
+      series.forEach((s, si) => {
+        const val = s.values[i] ?? 0;
+        const bh = Math.max(2, (Math.max(0, val) / maxVal) * chartH);
+        const bx = groupStart + si * (barW + barGap);
+        const by = chartY + chartH - bh;
+        doc.roundedRect(bx, by, barW, bh, 3).fill(isValidHex(s.color || '#6d28d9'));
+        if (el.showValues && seriesCount <= 2) {
+          doc
+            .font('Helvetica')
+            .fontSize(8)
+            .fillColor(isValidHex(el.textColor))
+            .text(String(val), bx - 6, by - 12, { width: barW + 12, align: 'center' });
+        }
+      });
+      doc
+        .font('Helvetica')
+        .fontSize(9)
