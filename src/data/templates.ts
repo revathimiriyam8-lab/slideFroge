@@ -492,3 +492,101 @@ export const BUILT_IN_TEMPLATES: PresentationTemplate[] = [
             lineHeight: 1.5,
           }),
         ],
+      },
+      {
+        id: 'tp-2',
+        title: 'Timeline & Scope',
+        background: { type: 'solid', color: '#ffffff' },
+        notes: 'Walk through sign-off gates at the end of weeks 3, 7, and 12.',
+        elements: [
+          mkText('tp-2-h', 'Four-Phase Delivery Schedule', 84, 68, 800, 56, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 40,
+            fontWeight: 700,
+            color: '#231f20',
+          }),
+          mkLine('tp-2-line', 120, 294, 1040, { stroke: '#d1c7dd', strokeWidth: 3, arrowEnd: true }),
+          mkShape('tp-2-p1', 'circle', 120, 276, 36, 36, { fill: '#581c87' }),
+          mkText('tp-2-t1', 'Weeks 1–3', 84, 338, 220, 32, { fontSize: 15, fontWeight: 600, color: '#581c87' }),
+          mkText('tp-2-d1', 'Discovery & Audit', 84, 372, 230, 36, { fontFamily: 'Bricolage Grotesque', fontSize: 24, fontWeight: 700 }),
+          mkText('tp-2-b1', 'Stakeholder interviews, usability baseline, and content map.', 84, 418, 230, 96, { fontSize: 16, color: '#696260' }),
+
+          mkShape('tp-2-p2', 'circle', 410, 276, 36, 36, { fill: '#581c87' }),
+          mkText('tp-2-t2', 'Weeks 4–7', 374, 338, 220, 32, { fontSize: 15, fontWeight: 600, color: '#581c87' }),
+          mkText('tp-2-d2', 'Design Direction', 374, 372, 230, 36, { fontFamily: 'Bricolage Grotesque', fontSize: 24, fontWeight: 700 }),
+          mkText('tp-2-b2', 'Core visual language, typography scale, and slide templates.', 374, 418, 230, 96, { fontSize: 16, color: '#696260' }),
+
+          mkShape('tp-2-p3', 'circle', 700, 276, 36, 36, { fill: '#581c87' }),
+          mkText('tp-2-t3', 'Weeks 8–10', 664, 338, 220, 32, { fontSize: 15, fontWeight: 600, color: '#581c87' }),
+          mkText('tp-2-d3', 'Component Build', 664, 372, 230, 36, { fontFamily: 'Bricolage Grotesque', fontSize: 24, fontWeight: 700 }),
+          mkText('tp-2-b3', 'Reusable layouts, interactive charts, and accessible tokens.', 664, 418, 230, 96, { fontSize: 16, color: '#696260' }),
+
+          mkShape('tp-2-p4', 'circle', 990, 276, 36, 36, { fill: '#1c1921' }),
+          mkText('tp-2-t4', 'Weeks 11–12', 954, 338, 220, 32, { fontSize: 15, fontWeight: 600, color: '#581c87' }),
+          mkText('tp-2-d4', 'QA & Handoff', 954, 372, 230, 36, { fontFamily: 'Bricolage Grotesque', fontSize: 24, fontWeight: 700 }),
+          mkText('tp-2-b4', 'Final workshop, documentation, and source asset archive.', 954, 418, 230, 96, { fontSize: 16, color: '#696260' }),
+        ],
+      },
+      {
+        id: 'tp-3',
+        title: 'Investment',
+        background: { type: 'solid', color: '#f7f4ef' },
+        notes: 'Highlight fixed-fee milestone billing structure.',
+        elements: [
+          mkText('tp-3-h', 'Investment Summary', 84, 68, 720, 56, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 40,
+            fontWeight: 700,
+          }),
+          {
+            id: 'tp-3-t',
+            type: 'table',
+            x: 84,
+            y: 174,
+            width: 1112,
+            height: 310,
+            rotation: 0,
+            opacity: 1,
+            headerRow: true,
+            headerBg: '#581c87',
+            headerColor: '#faf9f7',
+            cellBg: '#ffffff',
+            altRowBg: '#f1eaf7',
+            cellColor: '#231f20',
+            borderColor: '#e5dfd6',
+            fontSize: 17,
+            rows: [
+              ['Phase', 'Primary Deliverable', 'Duration', 'Fee'],
+              ['01. Discovery & Audit', 'Research deck & architecture plan', '3 weeks', '$14,000'],
+              ['02. Visual System', 'Theme library & template suite', '4 weeks', '$24,000'],
+              ['03. Production & QA', 'Component library & training', '5 weeks', '$20,000'],
+              ['Total Engagement', 'Full delivery & source files', '12 weeks', '$58,000'],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // 4. Portfolio Presentation
+  {
+    id: 'tpl-portfolio',
+    title: 'Editorial Design Portfolio',
+    category: 'Portfolio',
+    description: 'Gallery-style case study presentation tailored for designers, architects, and studios.',
+    themeId: 'warm-editorial',
+    dimensions: { width: 1280, height: 720, preset: 'widescreen' },
+    slides: [
+      {
+        id: 'tpo-1',
+        title: 'Portfolio Cover',
+        background: {
+          type: 'image',
+          color: '#231f20',
+          imageUrl: STUDIO_IMAGES.portfolioArch,
+          imageOpacity: 0.72,
+        },
+        notes: 'Introduce selected works from the past 24 months.',
+        elements: [
+          mkShape('tpo-1-scrim', 'rectangle', 0, 0, 1280, 720, { fill: '#1c1921', opacity: 0.45 }),
+          mkText('tpo-1-k', 'Selected Works · 2024–2026', 88, 430, 520, 34, {
