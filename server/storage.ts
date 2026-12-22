@@ -167,3 +167,59 @@ export function validateImageMagicBytes(buffer: Buffer, mimeType: string): boole
   // GIF: GIF87a or GIF89a
   if (mimeType === 'image/gif') {
     const header = buffer.subarray(0, 6).toString('ascii');
+    return header === 'GIF87a' || header === 'GIF89a';
+  }
+  // WEBP: RIFF....WEBP
+  if (mimeType === 'image/webp') {
+    return (
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+    );
+  }
+  return false;
+}
+
+export function sanitizeImageUrl(url: string | undefined): string {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (trimmed.startsWith('/api/assets/') || trimmed.startsWith('/src/assets/images/')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return trimmed;
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+export function collectAssetIdsFromPresentations(presentations: Presentation[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const deck of presentations) {
+    for (const slide of deck.slides || []) {
+      const bgUrl = slide.background?.imageUrl;
+      if (bgUrl && bgUrl.startsWith('/api/assets/')) {
+        const match = bgUrl.match(/^\/api\/assets\/([^/?#]+)\/file/);
+        if (match) {
+          counts[match[1]] = (counts[match[1]] || 0) + 1;
+        }
+      }
+      for (const el of slide.elements || []) {
+        if (el.type === 'image') {
+          if (el.assetId) {
+            counts[el.assetId] = (counts[el.assetId] || 0) + 1;
+          } else if (el.src && el.src.startsWith('/api/assets/')) {
+            const match = el.src.match(/^\/api\/assets\/([^/?#]+)\/file/);
+            if (match) {
+              counts[match[1]] = (counts[match[1]] || 0) + 1;
+            }
+          }
+        }
+      }
+    }
+  }
+  return counts;
+}
