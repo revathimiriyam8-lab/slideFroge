@@ -985,3 +985,101 @@ export const REUSABLE_BLOCKS: ReusableBlock[] = [
   },
   {
     id: 'blk-callout',
+    name: 'Highlight Callout',
+    description: 'Compact insight banner with an icon and clean typography.',
+    createElements: (theme, ox, oy, mkId) => [
+      mkShape(mkId(), 'roundedRect', ox, oy, 520, 120, {
+        fill: theme.palette.accentSoft,
+        stroke: theme.palette.border,
+        strokeWidth: 1,
+        borderRadius: 12,
+      }),
+      mkIcon(mkId(), 'Lightbulb', ox + 22, oy + 32, 54, theme.palette.accent, theme.palette.surface),
+      mkText(mkId(), 'Key Takeaway', ox + 92, oy + 26, 390, 28, {
+        fontFamily: theme.fonts.heading,
+        fontSize: 20,
+        fontWeight: 700,
+        color: theme.palette.text,
+      }),
+      mkText(mkId(), 'Replace this copy with a concise summary sentence for your slide.', ox + 92, oy + 58, 396, 46, {
+        fontFamily: theme.fonts.body,
+        fontSize: 15,
+        color: theme.palette.muted,
+      }),
+    ],
+  },
+  {
+    id: 'blk-quote',
+    name: 'Editorial Quote',
+    description: 'Large balanced pull-quote with subtle divider and attribution.',
+    createElements: (theme, ox, oy, mkId) => [
+      mkLine(mkId(), ox, oy, 92, { stroke: theme.palette.accent, strokeWidth: 4 }),
+      mkText(mkId(), '“Clarity turns complex data into decisions people can act on.”', ox, oy + 28, 620, 120, {
+        fontFamily: theme.fonts.heading,
+        fontSize: 32,
+        fontWeight: 600,
+        lineHeight: 1.25,
+        color: theme.palette.text,
+      }),
+      mkText(mkId(), '— Speaker Attribution, Organization', ox, oy + 158, 460, 32, {
+        fontFamily: theme.fonts.body,
+        fontSize: 16,
+        color: theme.palette.muted,
+      }),
+    ],
+  },
+  {
+    id: 'blk-comparison',
+    name: 'Two-Column Split',
+    description: 'Balanced Before / After comparison cards ready to edit.',
+    createElements: (theme, ox, oy, mkId) => [
+      mkShape(mkId(), 'roundedRect', ox, oy, 330, 220, {
+        fill: theme.palette.surface,
+        stroke: theme.palette.border,
+        strokeWidth: 1,
+        borderRadius: 12,
+      }),
+      mkText(mkId(), 'Current State', ox + 24, oy + 24, 280, 34, {
+        fontFamily: theme.fonts.heading,
+        fontSize: 22,
+        fontWeight: 700,
+        color: theme.palette.muted,
+      }),
+      mkText(mkId(), '• Fragmented slide files\n• Manual chart updates\n• Slow PDF exports', ox + 24, oy + 72, 280, 120, {
+        fontFamily: theme.fonts.body,
+        fontSize: 16,
+        lineHeight: 1.65,
+        color: theme.palette.text,
+      }),
+      mkShape(mkId(), 'roundedRect', ox + 356, oy, 330, 220, {
+        fill: theme.palette.accentSoft,
+        stroke: theme.palette.border,
+        strokeWidth: 1,
+        borderRadius: 12,
+      }),
+      mkText(mkId(), 'With SlideForge', ox + 380, oy + 24, 280, 34, {
+        fontFamily: theme.fonts.heading,
+        fontSize: 22,
+        fontWeight: 700,
+        color: theme.palette.accent,
+      }),
+      mkText(mkId(), '• Unified theme library\n• Live editable charts\n• Instant PNG & PDF export', ox + 380, oy + 72, 280, 120, {
+        fontFamily: theme.fonts.body,
+        fontSize: 16,
+        lineHeight: 1.65,
+        color: theme.palette.text,
+      }),
+    ],
+  },
+];
+
+export function cloneTemplateSlides(slides: Slide[], idGen: () => string): Slide[] {
+  return slides.map((s) => ({
+    ...JSON.parse(JSON.stringify(s)),
+    id: idGen(),
+    elements: s.elements.map((el) => ({
+      ...JSON.parse(JSON.stringify(el)),
+      id: idGen(),
+    })),
+  }));
+}
