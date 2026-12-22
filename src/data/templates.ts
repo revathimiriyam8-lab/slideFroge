@@ -294,3 +294,102 @@ export const BUILT_IN_TEMPLATES: PresentationTemplate[] = [
         background: { type: 'solid', color: '#ffffff' },
         notes: 'Confirm owners and resource dependencies for Q2.',
         elements: [
+          mkText('tb-3-a', 'Strategic Priorities & Owners', 84, 68, 720, 56, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 40,
+            fontWeight: 700,
+          }),
+          {
+            id: 'tb-3-b',
+            type: 'table',
+            x: 84,
+            y: 168,
+            width: 1112,
+            height: 360,
+            rotation: 0,
+            opacity: 1,
+            headerRow: true,
+            headerBg: '#25212c',
+            headerColor: '#faf9f7',
+            cellBg: '#ffffff',
+            altRowBg: '#f4f1f8',
+            cellColor: '#1c1921',
+            borderColor: '#e4dee9',
+            fontSize: 16,
+            rows: [
+              ['Initiative', 'Department', 'Quarter Target', 'Status'],
+              ['Self-Serve Team Onboarding', 'Product', 'Reduce setup under 10 min', 'In Progress'],
+              ['EMEA Partner Network', 'Growth', 'Launch 12 regional studios', 'Planned'],
+              ['Automated Billing Audits', 'Finance', 'Zero manual reconciliations', 'On Track'],
+              ['Accessible Template Suite', 'Design', 'WCAG AA audit across 8 decks', 'Review'],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+
+  // 2. Education
+  {
+    id: 'tpl-education',
+    title: 'Interactive Lecture Series',
+    category: 'Education',
+    description: 'Clear structured lesson layout for courses, workshops, and academic seminars.',
+    themeId: 'lavender-studio',
+    dimensions: { width: 1280, height: 720, preset: 'widescreen' },
+    slides: [
+      {
+        id: 'te-1',
+        title: 'Lesson Cover',
+        background: {
+          type: 'gradient',
+          color: '#f5f2fa',
+          gradientType: 'linear',
+          gradientStart: '#faf8fd',
+          gradientEnd: '#e8dff5',
+          gradientAngle: 135,
+        },
+        notes: 'Introduce the core learning objectives before the first exercise.',
+        elements: [
+          mkIcon('te-1-i', 'BookOpen', 88, 128, 68, '#6d28d9', '#ffffff'),
+          mkText('te-1-a', 'Course Module 04 · Visual Communication', 88, 224, 620, 34, {
+            fontSize: 18,
+            fontWeight: 600,
+            color: '#6d28d9',
+          }),
+          mkText('tb-e1-b', 'Principles of Clear\nInformation Design', 88, 272, 860, 168, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 64,
+            fontWeight: 700,
+            lineHeight: 1.08,
+            color: '#231c2e',
+          }),
+          mkText('tb-e1-c', 'Hierarchy, pacing, color restraint, and accessible contrast for modern slides.', 88, 466, 720, 56, {
+            fontSize: 22,
+            color: '#5c516e',
+          }),
+        ],
+      },
+      {
+        id: 'te-2',
+        title: 'Three Pillars',
+        background: { type: 'solid', color: '#ffffff' },
+        notes: 'Pause for a quick student critique after explaining each pillar.',
+        elements: [
+          mkText('te-2-t', 'Three Foundations of Readable Slides', 84, 68, 900, 56, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 38,
+            fontWeight: 700,
+            color: '#231c2e',
+          }),
+          mkShape('te-2-c1', 'roundedRect', 84, 174, 344, 410, { fill: '#f5f2fa', stroke: '#dfd5eb', strokeWidth: 1 }),
+          mkIcon('te-2-i1', 'Layers', 116, 208, 56, '#6d28d9', '#ede9fe'),
+          mkText('te-2-h1', '01. Visual Hierarchy', 116, 294, 280, 42, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 26,
+            fontWeight: 700,
+          }),
+          mkText('te-2-b1', 'Guide the viewer eye from the headline insight down to supporting evidence using deliberate size contrast.', 116, 350, 280, 180, {
+            fontSize: 18,
+            lineHeight: 1.55,
+            color: '#4a4354',
