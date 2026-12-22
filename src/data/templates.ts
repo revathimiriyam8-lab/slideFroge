@@ -689,3 +689,102 @@ export const BUILT_IN_TEMPLATES: PresentationTemplate[] = [
           }),
           mkText('tm-1-d', 'Messaging, creative rollout, and measurable acquisition goals across six weeks.', 84, 426, 520, 84, {
             fontSize: 20,
+            color: '#d8cfe4',
+          }),
+        ],
+      },
+      {
+        id: 'tm-2',
+        title: 'Channel Allocation',
+        background: { type: 'solid', color: '#faf9f7' },
+        notes: 'Explain the budget tilt toward organic editorial and creator partnerships.',
+        elements: [
+          mkText('tm-2-h', 'Planned Campaign Channel Mix', 84, 68, 800, 56, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 40,
+            fontWeight: 700,
+          }),
+          {
+            id: 'tm-2-c',
+            type: 'chart',
+            x: 84,
+            y: 162,
+            width: 700,
+            height: 468,
+            rotation: 0,
+            opacity: 1,
+            title: 'Budget Share (%)',
+            chartType: 'donut',
+            labels: ['Editorial Content', 'Creator Partners', 'Paid Social', 'Launch Events'],
+            series: [{ name: 'Budget', color: '#6d28d9', values: [35, 28, 22, 15] }],
+            backgroundColor: '#ffffff',
+            textColor: '#1c1921',
+            showGrid: false,
+            showLegend: true,
+            showValues: true,
+            borderRadius: 14,
+          },
+          mkShape('tm-2-box', 'roundedRect', 824, 162, 372, 468, { fill: '#f4f1f8', stroke: '#e4dee9', strokeWidth: 1 }),
+          mkText('tm-2-bh', 'Success Targets', 860, 198, 290, 42, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 28,
+            fontWeight: 700,
+          }),
+          mkText('tm-2-bt', '18,000 waitlist sign-ups within 14 days.\n\n4.2% landing page conversion rate.\n\n240 published partner stories.', 860, 268, 300, 280, {
+            fontSize: 20,
+            lineHeight: 1.55,
+            color: '#4a4354',
+          }),
+        ],
+      },
+    ],
+  },
+
+  // 6. Research
+  {
+    id: 'tpl-research',
+    title: 'Annual Research Findings',
+    category: 'Research',
+    description: 'Clean academic and industry report layout with trend line charts and key takeaways.',
+    themeId: 'sage-charcoal',
+    dimensions: { width: 1280, height: 720, preset: 'widescreen' },
+    slides: [
+      {
+        id: 'tr-1',
+        title: 'Study Title',
+        background: {
+          type: 'image',
+          color: '#f6f7f5',
+          imageUrl: STUDIO_IMAGES.researchPaper,
+          imageOpacity: 0.36,
+        },
+        notes: 'Summarize sample size (n=1,420) and survey window.',
+        elements: [
+          mkText('tr-1-k', 'Annual Field Report · n = 1,420 Respondents', 88, 184, 620, 34, {
+            fontSize: 18,
+            fontWeight: 600,
+            color: '#3f5a4a',
+          }),
+          mkText('tr-1-h', 'How Modern Teams\nStructure Async Work', 88, 232, 880, 168, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 64,
+            fontWeight: 700,
+            lineHeight: 1.06,
+            color: '#1f2421',
+          }),
+          mkLine('tr-1-l', 88, 428, 128, { stroke: '#6d28d9', strokeWidth: 4 }),
+          mkText('tr-1-s', 'Empirical findings across product, design, and engineering organizations.', 88, 464, 720, 48, {
+            fontSize: 22,
+            color: '#4a4354',
+          }),
+        ],
+      },
+      {
+        id: 'tr-2',
+        title: 'Trend Analysis',
+        background: { type: 'solid', color: '#ffffff' },
+        notes: 'Note the steady shift toward written visual decks over recurring live syncs.',
+        elements: [
+          mkText('tr-2-h', 'Async Review Adoption (2022–2026)', 84, 68, 920, 56, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 40,
