@@ -886,3 +886,102 @@ export const BUILT_IN_TEMPLATES: PresentationTemplate[] = [
             labels: ['Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6'],
             series: [{ name: 'MRR ($K)', color: '#d8b4fe', values: [18, 32, 54, 86, 124, 178] }],
             backgroundColor: '#3a2252',
+            textColor: '#fcfbfe',
+            showGrid: true,
+            showLegend: true,
+            showValues: true,
+            borderRadius: 14,
+          },
+        ],
+      },
+    ],
+  },
+
+  // 8. Personal Presentation
+  {
+    id: 'tpl-personal',
+    title: 'Keynote & Personal Bio',
+    category: 'Personal',
+    description: 'Warm, minimal introduction deck for talks, workshops, interviews, and community events.',
+    themeId: 'graphite-monograph',
+    dimensions: { width: 1280, height: 720, preset: 'widescreen' },
+    slides: [
+      {
+        id: 'tpe-1',
+        title: 'Hello',
+        background: { type: 'solid', color: '#1c1921' },
+        notes: 'Open with a brief story about why this topic matters personally.',
+        elements: [
+          mkText('tpe-1-k', 'Speaker Introduction', 88, 172, 420, 34, { fontSize: 18, color: '#a78bfa' }),
+          mkText('tpe-1-h', 'Designing Tools\nPeople Return To', 88, 222, 860, 168, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 66,
+            fontWeight: 700,
+            lineHeight: 1.06,
+            color: '#faf9f7',
+          }),
+          mkLine('tpe-1-l', 88, 426, 110, { stroke: '#a78bfa', strokeWidth: 4 }),
+          mkText('tpe-1-n', 'Talk by Maya Lin · Product Designer & Educator', 88, 464, 680, 44, {
+            fontSize: 22,
+            color: '#d8d2e0',
+          }),
+        ],
+      },
+      {
+        id: 'tpe-2',
+        title: 'Quote Slide',
+        background: { type: 'solid', color: '#26222d' },
+        notes: 'Pause for three seconds after reading the quote aloud.',
+        elements: [
+          mkIcon('tpe-2-i', 'MessageSquare', 88, 152, 58, '#a78bfa', '#352b47'),
+          mkText('tpe-2-q', '“Good software feels like a quiet room with sharp tools laid out right where your hand expects them.”', 88, 246, 1080, 220, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 46,
+            fontWeight: 500,
+            lineHeight: 1.24,
+            color: '#faf9f7',
+          }),
+          mkText('tpe-2-a', '— Notes on calm interfaces, 2026', 88, 496, 620, 36, {
+            fontSize: 20,
+            color: '#a9a1b5',
+          }),
+        ],
+      },
+    ],
+  },
+];
+
+export interface ReusableBlock {
+  id: string;
+  name: string;
+  description: string;
+  createElements: (theme: ThemeDefinition, offsetX: number, offsetY: number, mkId: () => string) => SlideElement[];
+}
+
+export const REUSABLE_BLOCKS: ReusableBlock[] = [
+  {
+    id: 'blk-kpi',
+    name: 'KPI Stat Block',
+    description: 'Single focal metric card with label and supporting context.',
+    createElements: (theme, ox, oy, mkId) => [
+      mkShape(mkId(), 'roundedRect', ox, oy, 320, 168, {
+        fill: theme.palette.surface,
+        stroke: theme.palette.border,
+        strokeWidth: 1,
+        borderRadius: 14,
+      }),
+      mkText(mkId(), '+48%', ox + 28, oy + 28, 260, 58, {
+        fontFamily: theme.fonts.heading,
+        fontSize: 46,
+        fontWeight: 700,
+        color: theme.palette.accent,
+      }),
+      mkText(mkId(), 'Quarterly audience growth', ox + 28, oy + 98, 260, 42, {
+        fontFamily: theme.fonts.body,
+        fontSize: 16,
+        color: theme.palette.muted,
+      }),
+    ],
+  },
+  {
+    id: 'blk-callout',
