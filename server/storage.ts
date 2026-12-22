@@ -111,3 +111,59 @@ export function saveAssets(assets: AssetRecord[]): void {
 export function getPreferencesList(): UserPreferences[] {
   return readJsonArray<UserPreferences>(FILES.preferences);
 }
+
+export function savePreferencesList(prefs: UserPreferences[]): void {
+  writeJsonAtomic(FILES.preferences, prefs);
+}
+
+export function getDefaultPreferences(userId: string): UserPreferences {
+  return {
+    userId,
+    defaultDimensionPreset: 'widescreen',
+    defaultCustomWidth: 1280,
+    defaultCustomHeight: 720,
+    defaultThemeId: 'obsidian-violet',
+    snapToGrid: true,
+    gridSize: 10,
+    showSmartGuides: true,
+    autoSaveSeconds: 3,
+    defaultZoom: 0.75,
+  };
+}
+
+export function getUserPreferences(userId: string): UserPreferences {
+  const list = getPreferencesList();
+  const found = list.find((p) => p.userId === userId);
+  return found ?? getDefaultPreferences(userId);
+}
+
+export function upsertUserPreferences(prefs: UserPreferences): UserPreferences {
+  const list = getPreferencesList();
+  const idx = list.findIndex((p) => p.userId === prefs.userId);
+  if (idx >= 0) {
+    list[idx] = prefs;
+  } else {
+    list.push(prefs);
+  }
+  savePreferencesList(list);
+  return prefs;
+}
+
+export function validateImageMagicBytes(buffer: Buffer, mimeType: string): boolean {
+  if (buffer.length < 12) return false;
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (mimeType === 'image/png') {
+    return (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    );
+  }
+  // JPEG: FF D8 FF
+  if (mimeType === 'image/jpeg' || mimeType === 'image/jpg') {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  // GIF: GIF87a or GIF89a
+  if (mimeType === 'image/gif') {
+    const header = buffer.subarray(0, 6).toString('ascii');
