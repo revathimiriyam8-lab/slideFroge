@@ -104,3 +104,55 @@ export const BUILT_IN_THEMES: ThemeDefinition[] = [
     palette: {
       background: '#2b183d',
       surface: '#3a2252',
+      accent: '#d8b4fe',
+      accentSoft: '#4e2f6b',
+      text: '#fcfbfe',
+      muted: '#cbb8de',
+      border: '#563973',
+      chartColors: ['#d8b4fe', '#a78bfa', '#f5d0fe', '#9333ea'],
+    },
+    fonts: {
+      heading: 'Bricolage Grotesque',
+      body: 'Plus Jakarta Sans',
+    },
+    slideBg: {
+      type: 'gradient',
+      color: '#2b183d',
+      gradientType: 'linear',
+      gradientStart: '#231333',
+      gradientEnd: '#3f2259',
+      gradientAngle: 135,
+    },
+  },
+  {
+    id: 'sage-charcoal',
+    name: 'Sage Charcoal',
+    description: 'Balanced neutral stone with understated muted moss-slate and charcoal accents for research decks.',
+    palette: {
+      background: '#f6f7f5',
+      surface: '#ffffff',
+      accent: '#3f5a4a',
+      accentSoft: '#e4ebe6',
+      text: '#1f2421',
+      muted: '#5f6963',
+      border: '#dce2de',
+      chartColors: ['#3f5a4a', '#6d28d9', '#7f9486', '#9ca3af'],
+    },
+    fonts: {
+      heading: 'Bricolage Grotesque',
+      body: 'Plus Jakarta Sans',
+    },
+    slideBg: {
+      type: 'solid',
+      color: '#f6f7f5',
+    },
+  },
+];
+
+export function resolveTheme(themeId: string, customThemes: ThemeDefinition[] = []): ThemeDefinition {
+  return (
+    customThemes.find((t) => t.id === themeId) ||
+    BUILT_IN_THEMES.find((t) => t.id === themeId) ||
+    BUILT_IN_THEMES[0]
+  );
+}
