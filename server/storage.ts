@@ -55,3 +55,59 @@ export function readJsonArray<T>(filePath: string): T[] {
   }
 }
 
+export function writeJsonAtomic<T>(filePath: string, data: T[]): void {
+  ensureDirectories();
+  const dir = path.dirname(filePath);
+  const tmpFile = path.join(dir, `.${path.basename(filePath)}.${crypto.randomBytes(6).toString('hex')}.tmp`);
+  fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmpFile, filePath);
+}
+
+export function generateId(prefix = 'sf'): string {
+  return `${prefix}_${crypto.randomBytes(8).toString('hex')}`;
+}
+
+export function resolveSafeChildPath(baseDir: string, ...segments: string[]): string | null {
+  const resolvedBase = path.resolve(baseDir);
+  const resolvedTarget = path.resolve(resolvedBase, ...segments);
+  if (resolvedTarget === resolvedBase || !resolvedTarget.startsWith(resolvedBase + path.sep)) {
+    return null;
+  }
+  return resolvedTarget;
+}
+
+export function getUsers(): StoredUser[] {
+  return readJsonArray<StoredUser>(FILES.users);
+}
+
+export function saveUsers(users: StoredUser[]): void {
+  writeJsonAtomic(FILES.users, users);
+}
+
+export function getPresentations(): Presentation[] {
+  return readJsonArray<Presentation>(FILES.presentations);
+}
+
+export function savePresentations(presentations: Presentation[]): void {
+  writeJsonAtomic(FILES.presentations, presentations);
+}
+
+export function getCustomThemes(): ThemeDefinition[] {
+  return readJsonArray<ThemeDefinition>(FILES.themes);
+}
+
+export function saveCustomThemes(themes: ThemeDefinition[]): void {
+  writeJsonAtomic(FILES.themes, themes);
+}
+
+export function getAssets(): AssetRecord[] {
+  return readJsonArray<AssetRecord>(FILES.assets);
+}
+
+export function saveAssets(assets: AssetRecord[]): void {
+  writeJsonAtomic(FILES.assets, assets);
+}
+
+export function getPreferencesList(): UserPreferences[] {
+  return readJsonArray<UserPreferences>(FILES.preferences);
+}
