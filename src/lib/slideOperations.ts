@@ -290,3 +290,76 @@ export function alignElements(
   const minY = single ? 0 : Math.min(...selected.map((e) => e.y));
   const maxY = single ? canvasHeight : Math.max(...selected.map((e) => e.y + e.height));
   const midX = (minX + maxX) / 2;
+  const midY = (minY + maxY) / 2;
+
+  return elements.map((el) => {
+    if (!selectedIds.includes(el.id)) return el;
+    switch (mode) {
+      case 'left':
+        return { ...el, x: Math.round(minX) };
+      case 'centerH':
+        return { ...el, x: Math.round(midX - el.width / 2) };
+      case 'right':
+        return { ...el, x: Math.round(maxX - el.width) };
+      case 'top':
+        return { ...el, y: Math.round(minY) };
+      case 'centerV':
+        return { ...el, y: Math.round(midY - el.height / 2) };
+      case 'bottom':
+        return { ...el, y: Math.round(maxY - el.height) };
+      default:
+        return el;
+    }
+  });
+}
+
+export function distributeElements(
+  elements: SlideElement[],
+  selectedIds: string[],
+  axis: 'horizontal' | 'vertical'
+): SlideElement[] {
+  if (selectedIds.length < 3) return elements;
+  const selected = elements
+    .filter((e) => selectedIds.includes(e.id))
+    .sort((a, b) => (axis === 'horizontal' ? a.x - b.x : a.y - b.y));
+
+  if (axis === 'horizontal') {
+    const min = selected[0].x;
+    const max = selected[selected.length - 1].x + selected[selected.length - 1].width;
+    const totalW = selected.reduce((sum, e) => sum + e.width, 0);
+    const gap = (max - min - totalW) / (selected.length - 1);
+    let cursor = min;
+    const positions = new Map<string, number>();
+    for (const el of selected) {
+      positions.set(el.id, Math.round(cursor));
+      cursor += el.width + gap;
+    }
+    return elements.map((el) => (positions.has(el.id) ? { ...el, x: positions.get(el.id)! } : el));
+  } else {
+    const min = selected[0].y;
+    const max = selected[selected.length - 1].y + selected[selected.length - 1].height;
+    const totalH = selected.reduce((sum, e) => sum + e.height, 0);
+    const gap = (max - min - totalH) / (selected.length - 1);
+    let cursor = min;
+    const positions = new Map<string, number>();
+    for (const el of selected) {
+      positions.set(el.id, Math.round(cursor));
+      cursor += el.height + gap;
+    }
+    return elements.map((el) => (positions.has(el.id) ? { ...el, y: positions.get(el.id)! } : el));
+  }
+}
+
+export function getSlideBackgroundCss(bg: Slide['background']): CSSProperties {
+  if (bg.type === 'gradient' && bg.gradientStart && bg.gradientEnd) {
+    if (bg.gradientType === 'radial') {
+      return {
+        background: `radial-gradient(circle at center, ${bg.gradientStart}, ${bg.gradientEnd})`,
+      };
+    }
+    return {
+      background: `linear-gradient(${bg.gradientAngle ?? 135}deg, ${bg.gradientStart}, ${bg.gradientEnd})`,
+    };
+  }
+  return { backgroundColor: bg.color || '#ffffff' };
+}
