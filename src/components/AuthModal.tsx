@@ -97,3 +97,102 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             Sign in
           </button>
           <button
+            type="button"
+            onClick={() => {
+              setError(null);
+              onModeChange('register');
+            }}
+            className={`flex-1 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+              mode === 'register'
+                ? 'bg-white text-[#1c1921] shadow-sm'
+                : 'text-[#6f667d] hover:text-[#1c1921]'
+            }`}
+          >
+            Create account
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === 'register' && (
+            <div>
+              <label htmlFor="sf-auth-name" className="block text-xs font-semibold text-[#4a4354] mb-1.5">
+                Full name
+              </label>
+              <input
+                id="sf-auth-name"
+                type="text"
+                required
+                minLength={2}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Hannah Brooks"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg text-[#1c1921] placeholder:text-[#9c93aa] focus:outline-none focus:ring-2 focus:ring-[#6d28d9]/30 focus:border-[#6d28d9]"
+              />
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="sf-auth-email" className="block text-xs font-semibold text-[#4a4354] mb-1.5">
+              Email address
+            </label>
+            <input
+              id="sf-auth-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@studio.com"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg text-[#1c1921] placeholder:text-[#9c93aa] focus:outline-none focus:ring-2 focus:ring-[#6d28d9]/30 focus:border-[#6d28d9]"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="sf-auth-password" className="block text-xs font-semibold text-[#4a4354] mb-1.5">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="sf-auth-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={mode === 'register' ? 6 : 1}
+                autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={mode === 'register' ? 'At least 6 characters' : 'Enter your password'}
+                className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg text-[#1c1921] placeholder:text-[#9c93aa] focus:outline-none focus:ring-2 focus:ring-[#6d28d9]/30 focus:border-[#6d28d9]"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6f667d] hover:text-[#1c1921] cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="px-3.5 py-2.5 text-xs font-medium text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-lg"
+            >
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full mt-2 py-2.5 px-4 bg-[#6d28d9] hover:bg-[#5b21b6] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          >
+            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+            {mode === 'login' ? 'Sign in' : 'Create account & open studio'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+};
