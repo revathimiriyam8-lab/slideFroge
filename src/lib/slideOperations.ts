@@ -144,3 +144,76 @@ export function createIconElement(iconName: string, theme: ThemeDefinition): Ico
     type: 'icon',
     iconName,
     x: 240,
+    y: 240,
+    width: 84,
+    height: 84,
+    rotation: 0,
+    opacity: 1,
+    color: theme.palette.accent,
+    strokeWidth: 1.9,
+    backgroundColor: theme.palette.accentSoft,
+    borderRadius: 16,
+    padding: 18,
+  };
+}
+
+export function createImageElement(src: string, alt: string, assetId?: string): ImageElement {
+  return {
+    id: makeId('el'),
+    type: 'image',
+    src,
+    alt,
+    assetId,
+    x: 180,
+    y: 140,
+    width: 520,
+    height: 340,
+    rotation: 0,
+    opacity: 1,
+    objectFit: 'cover',
+    borderRadius: 12,
+  };
+}
+
+export function createChartElement(theme: ThemeDefinition): ChartElement {
+  return {
+    id: makeId('el'),
+    type: 'chart',
+    x: 160,
+    y: 160,
+    width: 640,
+    height: 380,
+    rotation: 0,
+    opacity: 1,
+    title: 'Quarterly Comparison',
+    chartType: 'bar',
+    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+    series: [
+      { name: 'Actual', color: theme.palette.chartColors[0] || '#6d28d9', values: [42, 68, 84, 112] },
+      { name: 'Target', color: theme.palette.chartColors[2] || '#c4b5fd', values: [40, 60, 80, 100] },
+    ],
+    backgroundColor: theme.palette.surface,
+    textColor: theme.palette.text,
+    showGrid: true,
+    showLegend: true,
+    showValues: true,
+    borderRadius: 14,
+  };
+}
+
+export function createTableElement(theme: ThemeDefinition): TableElement {
+  return {
+    id: makeId('el'),
+    type: 'table',
+    x: 140,
+    y: 180,
+    width: 720,
+    height: 280,
+    rotation: 0,
+    opacity: 1,
+    headerRow: true,
+    headerBg: theme.palette.accent,
+    headerColor: '#ffffff',
+    cellBg: theme.palette.surface,
+    altRowBg: theme.palette.accentSoft,
+    cellColor: theme.palette.text,
