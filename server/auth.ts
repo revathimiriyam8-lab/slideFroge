@@ -136,3 +136,72 @@ function extractToken(req: Request): string | null {
   const authHeader = req.headers.authorization;
   if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
     const bearer = authHeader.slice(7).trim();
+    if (bearer) return bearer;
+  }
+  const cookieToken = req.cookies?.[SESSION_COOKIE_NAME];
+  if (typeof cookieToken === 'string' && cookieToken.length > 0) {
+    return cookieToken;
+  }
+  return null;
+}
+
+export function verifyCsrfOnMutation(req: Request, res: Response, next: NextFunction): void {
+  const method = req.method.toUpperCase();
+  if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+    next();
+    return;
+  }
+  // If using Authorization Bearer header explicitly, CSRF cookie attacks don't apply
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    next();
+    return;
+  }
+  // Custom header check
+  const requestedWith = req.headers['x-requested-with'];
+  if (requestedWith === 'SlideForge') {
+    next();
+    return;
+  }
+  // Fallback Origin/Host match check
+  const origin = req.headers.origin;
+  const host = (req.headers['x-forwarded-host'] || req.headers.host) as string | undefined;
+  if (origin && host) {
+    try {
+      const originHost = new URL(origin).host;
+      const expectedHost = host.split(',')[0].trim();
+      if (originHost === expectedHost) {
+        next();
+        return;
+      }
+    } catch {
+      // fall through to reject
+    }
+  }
+  res.status(403).json({ error: 'Invalid request origin.' });
+}
+
+export interface AuthedRequest extends Request {
+  user?: StoredUser;
+}
+
+export function requireAuth(req: AuthedRequest, res: Response, next: NextFunction): void {
+  const token = extractToken(req);
+  if (!token) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  const payload = verifySessionToken(token);
+  if (!payload) {
+    res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
+    return;
+  }
+  const users = getUsers();
+  const user = users.find((u) => u.id === payload.uid);
+  if (!user) {
+    res.status(401).json({ error: 'Account not found.' });
+    return;
+  }
+  req.user = user;
+  next();
+}
