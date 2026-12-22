@@ -97,3 +97,102 @@ const mkText = (
   lineHeight: 1.35,
   letterSpacing: 0,
   color: '#1c1921',
+  ...overrides,
+});
+
+const mkShape = (
+  id: string,
+  shape: Extract<SlideElement, { type: 'shape' }>['shape'],
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  overrides: Partial<Extract<SlideElement, { type: 'shape' }>> = {}
+): Extract<SlideElement, { type: 'shape' }> => ({
+  id,
+  type: 'shape',
+  shape,
+  x,
+  y,
+  width,
+  height,
+  rotation: 0,
+  opacity: 1,
+  fill: '#f4f1f8',
+  stroke: 'transparent',
+  strokeWidth: 0,
+  borderRadius: shape === 'roundedRect' ? 14 : shape === 'circle' ? 999 : 0,
+  ...overrides,
+});
+
+const mkLine = (
+  id: string,
+  x: number,
+  y: number,
+  width: number,
+  overrides: Partial<Extract<SlideElement, { type: 'line' }>> = {}
+): Extract<SlideElement, { type: 'line' }> => ({
+  id,
+  type: 'line',
+  x,
+  y,
+  width,
+  height: 12,
+  rotation: 0,
+  opacity: 1,
+  stroke: '#6d28d9',
+  strokeWidth: 3,
+  dashStyle: 'solid',
+  arrowStart: false,
+  arrowEnd: false,
+  direction: 'horizontal',
+  ...overrides,
+});
+
+const mkIcon = (
+  id: string,
+  iconName: string,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  backgroundColor?: string
+): Extract<SlideElement, { type: 'icon' }> => ({
+  id,
+  type: 'icon',
+  iconName,
+  x,
+  y,
+  width: size,
+  height: size,
+  rotation: 0,
+  opacity: 1,
+  color,
+  strokeWidth: 1.8,
+  backgroundColor,
+  borderRadius: 12,
+  padding: backgroundColor ? 14 : 4,
+});
+
+export const BUILT_IN_TEMPLATES: PresentationTemplate[] = [
+  // 1. Business Presentation
+  {
+    id: 'tpl-business',
+    title: 'Quarterly Strategy Review',
+    category: 'Business',
+    description: 'Executive deck with KPI summary, quarterly bar chart, and initiative milestone table.',
+    themeId: 'obsidian-violet',
+    dimensions: { width: 1280, height: 720, preset: 'widescreen' },
+    slides: [
+      {
+        id: 'tb-1',
+        title: 'Cover',
+        background: {
+          type: 'gradient',
+          color: '#1c1921',
+          gradientType: 'linear',
+          gradientStart: '#1c1921',
+          gradientEnd: '#3b1d5e',
+          gradientAngle: 135,
+        },
+        notes: 'Frame the quarter focus and key executive decisions requested today.',
