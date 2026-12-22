@@ -217,3 +217,76 @@ export function createTableElement(theme: ThemeDefinition): TableElement {
     cellBg: theme.palette.surface,
     altRowBg: theme.palette.accentSoft,
     cellColor: theme.palette.text,
+    borderColor: theme.palette.border,
+    fontSize: 16,
+    rows: [
+      ['Column A', 'Column B', 'Column C'],
+      ['Row 1 Value', '120', 'On track'],
+      ['Row 2 Value', '84', 'Planned'],
+      ['Row 3 Value', '215', 'Complete'],
+    ],
+  };
+}
+
+export function cloneElement(el: SlideElement, offset = 24): SlideElement {
+  const copy = JSON.parse(JSON.stringify(el)) as SlideElement;
+  copy.id = makeId('el');
+  copy.x += offset;
+  copy.y += offset;
+  return copy;
+}
+
+export function duplicateSlide(slide: Slide): Slide {
+  return {
+    ...JSON.parse(JSON.stringify(slide)),
+    id: makeId('sld'),
+    title: `${slide.title} (Copy)`,
+    elements: slide.elements.map((el) => ({
+      ...JSON.parse(JSON.stringify(el)),
+      id: makeId('el'),
+    })),
+  };
+}
+
+export function reorderArray<T>(list: T[], fromIndex: number, toIndex: number): T[] {
+  const next = [...list];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+}
+
+export function moveElementLayer(
+  elements: SlideElement[],
+  elementId: string,
+  action: 'front' | 'back' | 'forward' | 'backward'
+): SlideElement[] {
+  const idx = elements.findIndex((e) => e.id === elementId);
+  if (idx < 0) return elements;
+  const next = [...elements];
+  const [item] = next.splice(idx, 1);
+  if (action === 'front') next.push(item);
+  else if (action === 'back') next.unshift(item);
+  else if (action === 'forward') next.splice(Math.min(next.length, idx + 1), 0, item);
+  else if (action === 'backward') next.splice(Math.max(0, idx - 1), 0, item);
+  return next;
+}
+
+export type AlignMode = 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom';
+
+export function alignElements(
+  elements: SlideElement[],
+  selectedIds: string[],
+  mode: AlignMode,
+  canvasWidth: number,
+  canvasHeight: number
+): SlideElement[] {
+  if (selectedIds.length === 0) return elements;
+  const selected = elements.filter((e) => selectedIds.includes(e.id));
+  if (selected.length === 0) return elements;
+
+  const single = selected.length === 1;
+  const minX = single ? 0 : Math.min(...selected.map((e) => e.x));
+  const maxX = single ? canvasWidth : Math.max(...selected.map((e) => e.x + e.width));
+  const minY = single ? 0 : Math.min(...selected.map((e) => e.y));
+  const maxY = single ? canvasHeight : Math.max(...selected.map((e) => e.y + e.height));
+  const midX = (minX + maxX) / 2;
