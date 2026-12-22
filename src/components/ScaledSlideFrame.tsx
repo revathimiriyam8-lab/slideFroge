@@ -20,3 +20,24 @@ export const ScaledSlideFrame: React.FC<ScaledSlideFrameProps> = ({
     const el = boxRef.current;
     if (!el) return;
     const measure = () => {
+      const { width, height } = el.getBoundingClientRect();
+      if (width <= 0 || height <= 0) return;
+      const sx = width / dimensions.width;
+      const sy = height / dimensions.height;
+      setScale(Math.min(sx, sy));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [dimensions.width, dimensions.height]);
+
+  return (
+    <div
+      ref={boxRef}
+      className={`w-full h-full flex items-center justify-center overflow-hidden ${className}`}
+    >
+      <SlideRenderer slide={slide} dimensions={dimensions} scale={scale} />
+    </div>
+  );
+};
