@@ -166,3 +166,87 @@ export const CreatePresentationModal: React.FC<CreatePresentationModalProps> = (
             </div>
           </div>
 
+          {/* Slide Dimensions */}
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-2">
+              Slide dimensions
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                { id: 'widescreen' as const, label: 'Widescreen (16:9)', meta: '1280 × 720 px' },
+                { id: 'standard' as const, label: 'Standard (4:3)', meta: '960 × 720 px' },
+                { id: 'custom' as const, label: 'Custom size', meta: 'Set width & height' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setPreset(opt.id)}
+                  className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                    preset === opt.id
+                      ? 'border-[#6d28d9] bg-[#f4f1f8]'
+                      : 'border-[#e4dee9] bg-white hover:bg-[#faf9f7]'
+                  }`}
+                >
+                  <div className="text-sm font-semibold text-[#1c1921]">{opt.label}</div>
+                  <div className="text-xs text-[#6f667d] tabular-nums mt-0.5">{opt.meta}</div>
+                </button>
+              ))}
+            </div>
+            {preset === 'custom' && (
+              <div className="mt-3 flex items-center gap-3">
+                <label className="text-xs text-[#4a4354] flex items-center gap-2">
+                  Width
+                  <input
+                    type="number"
+                    min={480}
+                    max={2400}
+                    value={customW}
+                    onChange={(e) => setCustomW(Number(e.target.value))}
+                    className="w-24 px-2.5 py-1.5 text-sm font-mono tabular-nums border border-[#e4dee9] rounded-md"
+                  />
+                </label>
+                <span className="text-[#6f667d]">×</span>
+                <label className="text-xs text-[#4a4354] flex items-center gap-2">
+                  Height
+                  <input
+                    type="number"
+                    min={320}
+                    max={1800}
+                    value={customH}
+                    onChange={(e) => setCustomH(Number(e.target.value))}
+                    className="w-24 px-2.5 py-1.5 text-sm font-mono tabular-nums border border-[#e4dee9] rounded-md"
+                  />
+                </label>
+                <span className="text-xs text-[#6f667d]">px</span>
+              </div>
+            )}
+          </div>
+
+          {/* Theme Picker */}
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-2">
+              Visual theme
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {allThemes.map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  onClick={() => setThemeId(theme.id)}
+                  className={`p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+                    themeId === theme.id
+                      ? 'border-[#6d28d9] bg-[#f4f1f8]'
+                      : 'border-[#e4dee9] bg-white hover:bg-[#faf9f7]'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <span
+                      className="w-4 h-4 rounded-sm border border-black/10"
+                      style={{ backgroundColor: theme.palette.background }}
+                    />
+                    <span
+                      className="w-4 h-4 rounded-sm border border-black/10"
+                      style={{ backgroundColor: theme.palette.accent }}
+                    />
+                    <span
+                      className="w-4 h-4 rounded-sm border border-black/10"
