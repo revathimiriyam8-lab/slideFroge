@@ -590,3 +590,102 @@ export const BUILT_IN_TEMPLATES: PresentationTemplate[] = [
         elements: [
           mkShape('tpo-1-scrim', 'rectangle', 0, 0, 1280, 720, { fill: '#1c1921', opacity: 0.45 }),
           mkText('tpo-1-k', 'Selected Works · 2024–2026', 88, 430, 520, 34, {
+            fontSize: 18,
+            color: '#ede9fe',
+            fontWeight: 500,
+          }),
+          mkText('tpo-1-h', 'Spatial Identity &\nBrand Architecture', 88, 474, 880, 152, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 64,
+            fontWeight: 700,
+            lineHeight: 1.05,
+            color: '#faf9f7',
+          }),
+        ],
+      },
+      {
+        id: 'tpo-2',
+        title: 'Case Study Split',
+        background: { type: 'solid', color: '#faf9f7' },
+        notes: 'Share the design problem, constraint, and outcome.',
+        elements: [
+          {
+            id: 'tpo-2-img',
+            type: 'image',
+            x: 68,
+            y: 68,
+            width: 620,
+            height: 584,
+            rotation: 0,
+            opacity: 1,
+            src: STUDIO_IMAGES.portfolioArch,
+            alt: 'Minimalist plaster gallery interior',
+            objectFit: 'cover',
+            borderRadius: 12,
+          },
+          mkText('tpo-2-k', 'Case Study 01 · Architecture', 748, 118, 420, 32, {
+            fontSize: 16,
+            fontWeight: 600,
+            color: '#581c87',
+          }),
+          mkText('tpo-2-h', 'North Courtyard Gallery', 748, 162, 460, 108, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 44,
+            fontWeight: 700,
+            lineHeight: 1.1,
+          }),
+          mkText('tpo-2-b', 'Wayfinding, exhibition monographs, and visitor presentation screens unifying five limestone rooms under a calm typographic voice.', 748, 294, 456, 148, {
+            fontSize: 19,
+            lineHeight: 1.6,
+            color: '#4a4354',
+          }),
+          mkLine('tpo-2-l', 748, 476, 440, { stroke: '#e4dee9', strokeWidth: 1.5 }),
+          mkText('tpo-2-m', 'Role: Creative Direction\nYear: 2026\nLocation: Copenhagen', 748, 504, 440, 96, {
+            fontSize: 16,
+            lineHeight: 1.8,
+            color: '#6f667d',
+          }),
+        ],
+      },
+    ],
+  },
+
+  // 5. Marketing
+  {
+    id: 'tpl-marketing',
+    title: 'Product Launch Campaign',
+    category: 'Marketing',
+    description: 'Campaign positioning, channel mix donut chart, and launch milestone overview.',
+    themeId: 'obsidian-violet',
+    dimensions: { width: 1280, height: 720, preset: 'widescreen' },
+    slides: [
+      {
+        id: 'tm-1',
+        title: 'Launch Cover',
+        background: { type: 'solid', color: '#1c1921' },
+        notes: 'Anchor the launch theme and audience promise.',
+        elements: [
+          {
+            id: 'tm-1-img',
+            type: 'image',
+            x: 680,
+            y: 68,
+            width: 532,
+            height: 584,
+            rotation: 0,
+            opacity: 1,
+            src: STUDIO_IMAGES.productForms,
+            alt: 'Sculptural matte glass and plum anodized product study',
+            objectFit: 'cover',
+            borderRadius: 16,
+          },
+          mkText('tm-1-k', 'Go-to-Market Plan', 84, 178, 420, 34, { fontSize: 18, color: '#c4b5fd', fontWeight: 500 }),
+          mkText('tm-1-h', 'Autumn Edition\nLaunch Campaign', 84, 224, 560, 168, {
+            fontFamily: 'Bricolage Grotesque',
+            fontSize: 60,
+            fontWeight: 700,
+            lineHeight: 1.06,
+            color: '#faf9f7',
+          }),
+          mkText('tm-1-d', 'Messaging, creative rollout, and measurable acquisition goals across six weeks.', 84, 426, 520, 84, {
+            fontSize: 20,
