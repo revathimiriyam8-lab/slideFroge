@@ -94,3 +94,99 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
     });
 
+  const handleDuplicate = async (deck: Presentation) => {
+    try {
+      await api.presentations.duplicate(deck.id);
+      await onRefreshAll();
+      setNotice({ kind: 'info', text: `Duplicated “${deck.title}”.` });
+    } catch (err) {
+      setNotice({ kind: 'error', text: err instanceof ApiError ? err.message : 'Duplicate failed.' });
+    }
+  };
+
+  const handleRenameSubmit = async (id: string) => {
+    const trimmed = renameDraft.trim();
+    if (!trimmed) {
+      setRenamingId(null);
+      return;
+    }
+    try {
+      await api.presentations.update(id, { title: trimmed });
+      setRenamingId(null);
+      await onRefreshAll();
+    } catch (err) {
+      setNotice({ kind: 'error', text: err instanceof ApiError ? err.message : 'Rename failed.' });
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await api.presentations.delete(id);
+      setConfirmDeleteId(null);
+      await onRefreshAll();
+      setNotice({ kind: 'info', text: 'Presentation deleted.' });
+    } catch (err) {
+      setNotice({ kind: 'error', text: err instanceof ApiError ? err.message : 'Delete failed.' });
+    }
+  };
+
+  const handleImportJson = async (file: File | undefined) => {
+    if (!file) return;
+    setNotice(null);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await api.presentations.importJson(parsed);
+      await onRefreshAll();
+      setNotice({ kind: 'info', text: `Imported “${res.presentation.title}”.` });
+    } catch (err) {
+      setNotice({
+        kind: 'error',
+        text: err instanceof ApiError ? err.message : 'Invalid JSON presentation file.',
+      });
+    } finally {
+      if (importInputRef.current) importInputRef.current.value = '';
+    }
+  };
+
+  const navItems: { id: WorkspaceSection; label: string; Icon: React.FC<{ className?: string }> }[] = [
+    { id: 'projects', label: 'Projects', Icon: FolderOpen },
+    { id: 'templates', label: 'Templates', Icon: LayoutTemplate },
+    { id: 'assets', label: 'Asset library', Icon: ImageIcon },
+    { id: 'settings', label: 'Settings', Icon: Settings },
+  ];
+
+  return (
+    <div className="min-h-screen flex bg-[#faf9f7] text-[#1c1921]">
+      {/* Sidebar */}
+      <aside className="w-[244px] shrink-0 bg-white border-r border-[#e4dee9] hidden md:flex flex-col">
+        <div className="h-[68px] px-5 flex items-center border-b border-[#e4dee9]">
+          <BrandLogo />
+        </div>
+
+        <div className="p-4">
+          <button
+            type="button"
+            onClick={() => onOpenCreate(null)}
+            className="w-full py-2.5 px-4 bg-[#6d28d9] hover:bg-[#5b21b6] text-white text-sm font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            New presentation
+          </button>
+        </div>
+
+        <nav className="flex-1 px-3 space-y-1">
+          {navItems.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSectionChange(id)}
+              className={`w-full px-3 py-2.5 text-sm font-medium rounded-lg flex items-center gap-2.5 transition-colors cursor-pointer whitespace-nowrap ${
+                section === id
+                  ? 'bg-[#f4f1f8] text-[#4c1d95] font-semibold'
+                  : 'text-[#4a4354] hover:bg-[#faf9f7] hover:text-[#1c1921]'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              {label}
+            </button>
