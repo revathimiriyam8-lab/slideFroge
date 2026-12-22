@@ -82,3 +82,87 @@ export const CreatePresentationModal: React.FC<CreatePresentationModalProps> = (
     if (!title.trim()) {
       setError('Enter a presentation title.');
       return;
+    }
+    setError(null);
+    setSubmitting(true);
+    try {
+      const theme = allThemes.find((t) => t.id === themeId) || BUILT_IN_THEMES[0];
+      const dimensions = getDimensions();
+      const tpl = BUILT_IN_TEMPLATES.find((t) => t.id === selectedTemplateId);
+      const slides = tpl
+        ? cloneTemplateSlides(tpl.slides, () => makeId('el'))
+        : [
+            createBlankSlide(theme, title.trim()),
+            createBlankSlide(theme, 'Key Points'),
+          ];
+      await onCreate({
+        title: title.trim(),
+        description: description.trim(),
+        category: tpl?.category || 'Business',
+        themeId: theme.id,
+        themeSnapshot: theme,
+        dimensions,
+        slides,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create presentation.');
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1921]/50 backdrop-blur-[2px] p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-deck-title"
+      onClick={onClose}
+    >
+      <div
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-[#e4dee9] rounded-xl p-6 sm:p-8 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close create dialog"
+          className="absolute top-5 right-5 p-2 rounded-lg text-[#6f667d] hover:text-[#1c1921] hover:bg-[#f4f1f8] cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        <h2 id="create-deck-title" className="font-display text-2xl font-bold text-[#1c1921]">
+          Create presentation
+        </h2>
+        <p className="mt-1 text-sm text-[#6f667d]">
+          Start from a blank canvas or one of SlideForge’s eight editable templates.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#4a4354] mb-1.5">
+                Presentation title
+              </label>
+              <input
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="w-full px-3.5 py-2.5 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6d28d9]/30 focus:border-[#6d28d9]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#4a4354] mb-1.5">
+                Short description
+              </label>
+              <input
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Optional summary or audience note"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6d28d9]/30 focus:border-[#6d28d9]"
+              />
+            </div>
+          </div>
+
