@@ -51,3 +51,56 @@ export const BUILT_IN_THEMES: ThemeDefinition[] = [
       gradientAngle: 135,
     },
   },
+  {
+    id: 'graphite-monograph',
+    name: 'Graphite Monograph',
+    description: 'High-contrast dark graphite surfaces with crisp warm-white typography and soft lilac accents.',
+    palette: {
+      background: '#1c1921',
+      surface: '#26222d',
+      accent: '#a78bfa',
+      accentSoft: '#352b47',
+      text: '#faf9f7',
+      muted: '#a9a1b5',
+      border: '#383242',
+      chartColors: ['#a78bfa', '#c084fc', '#e9d5ff', '#7c3aed'],
+    },
+    fonts: {
+      heading: 'Bricolage Grotesque',
+      body: 'Plus Jakarta Sans',
+    },
+    slideBg: {
+      type: 'solid',
+      color: '#1c1921',
+    },
+  },
+  {
+    id: 'warm-editorial',
+    name: 'Warm Editorial',
+    description: 'Gallery-inspired alabaster stone and espresso-plum typography suited for portfolios and lectures.',
+    palette: {
+      background: '#f7f4ef',
+      surface: '#ffffff',
+      accent: '#581c87',
+      accentSoft: '#f1eaf7',
+      text: '#231f20',
+      muted: '#696260',
+      border: '#e5dfd6',
+      chartColors: ['#581c87', '#86198f', '#6b7280', '#c4b5fd'],
+    },
+    fonts: {
+      heading: 'Bricolage Grotesque',
+      body: 'Plus Jakarta Sans',
+    },
+    slideBg: {
+      type: 'solid',
+      color: '#f7f4ef',
+    },
+  },
+  {
+    id: 'plum-executive',
+    name: 'Plum Executive',
+    description: 'Composed deep plum and warm parchment palette for investor pitch decks and board reports.',
+    palette: {
+      background: '#2b183d',
+      surface: '#3a2252',
