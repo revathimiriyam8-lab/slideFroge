@@ -250,3 +250,86 @@ export const CreatePresentationModal: React.FC<CreatePresentationModalProps> = (
                     />
                     <span
                       className="w-4 h-4 rounded-sm border border-black/10"
+                      style={{ backgroundColor: theme.palette.text }}
+                    />
+                  </div>
+                  <div className="text-xs font-semibold text-[#1c1921] truncate">{theme.name}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Template Picker */}
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-2">
+              Starting structure
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto pr-1">
+              <button
+                type="button"
+                onClick={() => handleSelectTemplate('blank')}
+                className={`p-3 rounded-lg border text-left flex flex-col justify-between transition-colors cursor-pointer ${
+                  selectedTemplateId === 'blank'
+                    ? 'border-[#6d28d9] bg-[#f4f1f8]'
+                    : 'border-[#e4dee9] bg-white hover:bg-[#faf9f7]'
+                }`}
+              >
+                <div className="aspect-[16/9] rounded border border-dashed border-[#d1c7dd] bg-[#faf9f7] flex items-center justify-center text-xs text-[#6f667d]">
+                  Blank 2 slides
+                </div>
+                <div className="mt-2 text-xs font-semibold text-[#1c1921]">Blank presentation</div>
+              </button>
+
+              {BUILT_IN_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => handleSelectTemplate(tpl.id)}
+                  className={`p-2 rounded-lg border text-left transition-colors cursor-pointer ${
+                    selectedTemplateId === tpl.id
+                      ? 'border-[#6d28d9] bg-[#f4f1f8]'
+                      : 'border-[#e4dee9] bg-white hover:bg-[#faf9f7]'
+                  }`}
+                >
+                  <div className="aspect-[16/9] rounded overflow-hidden border border-[#e4dee9] bg-[#f4f1f8] relative">
+                    <ScaledSlideFrame
+                      slide={tpl.slides[0]}
+                      dimensions={tpl.dimensions}
+                    />
+                  </div>
+                  <div className="mt-1.5 text-xs font-semibold text-[#1c1921] truncate">
+                    {tpl.category}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {error && (
+            <div className="px-3.5 py-2.5 text-xs font-medium text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-lg">
+              {error}
+            </div>
+          )}
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#e4dee9]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-sm font-medium text-[#4a4354] hover:bg-[#f4f1f8] rounded-lg cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+            >
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              Create &amp; open editor
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
