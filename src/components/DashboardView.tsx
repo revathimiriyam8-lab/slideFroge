@@ -190,3 +190,99 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <Icon className="w-4 h-4 shrink-0" />
               {label}
             </button>
+          ))}
+        </nav>
+
+        <div className="p-4 border-t border-[#e4dee9]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-[#1c1921] truncate">{user.name}</div>
+              <div className="text-xs text-[#6f667d] truncate">{user.email}</div>
+            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              title="Sign out"
+              className="p-2 rounded-lg text-[#6f667d] hover:text-[#1c1921] hover:bg-[#f4f1f8] shrink-0 cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile Header */}
+        <header className="md:hidden h-14 px-4 bg-white border-b border-[#e4dee9] flex items-center justify-between gap-3">
+          <BrandLogo />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenCreate(null)}
+              className="px-3 py-1.5 bg-[#6d28d9] text-white text-xs font-semibold rounded-lg"
+            >
+              New
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="p-2 text-[#4a4354]"
+              aria-label="Sign out"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
+
+        {/* Mobile Tabs */}
+        <div className="md:hidden px-4 py-2 bg-white border-b border-[#e4dee9] flex items-center gap-1 overflow-x-auto">
+          {navItems.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => onSectionChange(id)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md whitespace-nowrap ${
+                section === id ? 'bg-[#f4f1f8] text-[#4c1d95]' : 'text-[#6f667d]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        <main className="flex-1 p-6 lg:p-10 max-w-[1280px] w-full mx-auto">
+          {section === 'projects' && (
+            <div className="space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                  <h1 className="font-display text-3xl font-bold tracking-tight text-[#1c1921]">
+                    Welcome back, {user.name.split(' ')[0]}
+                  </h1>
+                  <p className="mt-1 text-sm text-[#6f667d]">
+                    Organize, edit, preview, and export your private presentations.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => importInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#1c1921] bg-white hover:bg-[#f4f1f8] border border-[#e4dee9] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <Upload className="w-4 h-4" />
+                    Import JSON
+                  </button>
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="hidden"
+                    onChange={(e) => handleImportJson(e.target.files?.[0])}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onOpenCreate(null)}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
