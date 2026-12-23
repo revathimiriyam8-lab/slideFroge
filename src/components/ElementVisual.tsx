@@ -498,3 +498,103 @@ export const ElementVisual: React.FC<ElementVisualProps> = ({
                 strokeWidth={strokeWidth}
                 vectorEffect="non-scaling-stroke"
               />
+            )}
+          </svg>
+        ) : (
+          <div
+            className="w-full h-full"
+            style={{
+              backgroundColor: fill,
+              border: strokeWidth > 0 && stroke !== 'transparent' ? `${strokeWidth}px solid ${stroke}` : 'none',
+              borderRadius:
+                shape === 'circle' || shape === 'ellipse'
+                  ? '9999px'
+                  : shape === 'roundedRect' || shape === 'callout'
+                    ? `${Math.min(borderRadius || 14, width / 2, height / 2)}px`
+                    : `${borderRadius || 0}px`,
+            }}
+          />
+        )}
+        {element.text && (
+          <div
+            className="absolute inset-0 flex items-center justify-center px-3 text-center pointer-events-none whitespace-pre-wrap break-words"
+            style={{
+              color: element.textColor || '#1c1921',
+              fontSize: `${element.fontSize ?? 18}px`,
+              fontWeight: element.fontWeight ?? 500,
+              textAlign: element.textAlign || 'center',
+            }}
+          >
+            {element.text}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (element.type === 'line') {
+    const { width, height, stroke, strokeWidth, dashStyle, arrowStart, arrowEnd, direction } = element;
+    let x1 = 4;
+    let y1 = height / 2;
+    let x2 = Math.max(8, width - 4);
+    let y2 = height / 2;
+
+    if (direction === 'vertical') {
+      x1 = width / 2;
+      y1 = 4;
+      x2 = width / 2;
+      y2 = Math.max(8, height - 4);
+    } else if (direction === 'diagonalDown') {
+      x1 = 4;
+      y1 = 4;
+      x2 = Math.max(8, width - 4);
+      y2 = Math.max(8, height - 4);
+    } else if (direction === 'diagonalUp') {
+      x1 = 4;
+      y1 = Math.max(8, height - 4);
+      x2 = Math.max(8, width - 4);
+      y2 = 4;
+    }
+
+    const dashArray =
+      dashStyle === 'dashed' ? '10 6' : dashStyle === 'dotted' ? '2 6' : undefined;
+    const markerId = `m_${element.id}`;
+
+    return (
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
+        <defs>
+          {(arrowStart || arrowEnd) && (
+            <marker
+              id={markerId}
+              markerWidth="8"
+              markerHeight="8"
+              refX="6"
+              refY="4"
+              orient="auto-start-reverse"
+            >
+              <path d="M 0 0 L 8 4 L 0 8 z" fill={stroke} />
+            </marker>
+          )}
+        </defs>
+        <line
+          x1={x1}
+          y1={y1}
+          x2={x2}
+          y2={y2}
+          stroke={stroke}
+          strokeWidth={strokeWidth}
+          strokeDasharray={dashArray}
+          strokeLinecap="round"
+          markerStart={arrowStart ? `url(#${markerId})` : undefined}
+          markerEnd={arrowEnd ? `url(#${markerId})` : undefined}
+        />
+      </svg>
+    );
+  }
+
+  if (element.type === 'icon') {
+    const IconComp = LUCIDE_ICON_MAP[element.iconName] || Star;
+    return (
+      <div
+        className="w-full h-full flex items-center justify-center"
+        style={{
