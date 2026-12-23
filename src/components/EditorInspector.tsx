@@ -699,3 +699,119 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
                   />
                   <ColorField
                     label="Stroke"
+                    value={selected.stroke}
+                    onChange={(c) => onUpdateElement(selected.id, { stroke: c }, true)}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <NumberField
+                    label="SW"
+                    value={selected.strokeWidth}
+                    min={0}
+                    max={24}
+                    onChange={(v) => onUpdateElement(selected.id, { strokeWidth: v }, true)}
+                  />
+                  <NumberField
+                    label="R"
+                    value={selected.borderRadius}
+                    min={0}
+                    max={999}
+                    onChange={(v) => onUpdateElement(selected.id, { borderRadius: v }, true)}
+                  />
+                </div>
+                <label className="block">
+                  <span className="text-[11px] text-[#6f667d] block mb-1">Inner label text</span>
+                  <input
+                    type="text"
+                    value={selected.text || ''}
+                    onChange={(e) => onUpdateElement(selected.id, { text: e.target.value }, false)}
+                    className="w-full px-2.5 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                  />
+                </label>
+                <ColorField
+                  label="Label color"
+                  value={selected.textColor || '#ffffff'}
+                  onChange={(c) => onUpdateElement(selected.id, { textColor: c }, true)}
+                />
+                <label className="inline-flex items-center gap-2 text-xs text-[#1c1921] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(selected.shadow)}
+                    onChange={(e) => onUpdateElement(selected.id, { shadow: e.target.checked }, true)}
+                    className="accent-[#6d28d9]"
+                  />
+                  Soft drop shadow
+                </label>
+              </div>
+            )}
+
+            {/* LINE PROPERTIES */}
+            {selected.type === 'line' && (
+              <div className="space-y-3 pt-3 border-t border-[#e4dee9]">
+                <SectionTitle>Line &amp; arrow</SectionTitle>
+                <div className="grid grid-cols-2 gap-2">
+                  <ColorField
+                    label="Stroke"
+                    value={selected.stroke}
+                    onChange={(c) => onUpdateElement(selected.id, { stroke: c }, true)}
+                  />
+                  <NumberField
+                    label="SW"
+                    value={selected.strokeWidth}
+                    min={1}
+                    max={20}
+                    onChange={(v) => onUpdateElement(selected.id, { strokeWidth: v }, true)}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={selected.dashStyle}
+                    onChange={(e) =>
+                      onUpdateElement(
+                        selected.id,
+                        { dashStyle: e.target.value as 'solid' | 'dashed' | 'dotted' },
+                        true
+                      )
+                    }
+                    className="px-2 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                  >
+                    <option value="solid">Solid</option>
+                    <option value="dashed">Dashed</option>
+                    <option value="dotted">Dotted</option>
+                  </select>
+                  <select
+                    value={selected.direction}
+                    onChange={(e) =>
+                      onUpdateElement(
+                        selected.id,
+                        {
+                          direction: e.target.value as
+                            | 'horizontal'
+                            | 'vertical'
+                            | 'diagonalDown'
+                            | 'diagonalUp',
+                        },
+                        true
+                      )
+                    }
+                    className="px-2 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                  >
+                    <option value="horizontal">Horizontal</option>
+                    <option value="vertical">Vertical</option>
+                    <option value="diagonalDown">Diagonal ↘</option>
+                    <option value="diagonalUp">Diagonal ↗</option>
+                  </select>
+                </div>
+                <div className="flex items-center gap-4 text-xs">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selected.arrowStart}
+                      onChange={(e) => onUpdateElement(selected.id, { arrowStart: e.target.checked }, true)}
+                      className="accent-[#6d28d9]"
+                    />
+                    Start arrow
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="checkbox"
