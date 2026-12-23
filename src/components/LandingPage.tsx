@@ -187,3 +187,97 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                 <div className="rounded-lg overflow-hidden border border-[#e4dee9] aspect-[16/7] bg-[#f4f1f8]">
                   <img
                     src={STUDIO_IMAGES.heroDesk}
+                    alt="Minimalist layout drafting desk with warm alabaster sheets and violet geometry"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-[#1c1921] text-[#faf9f7] rounded-xl p-8 flex flex-col justify-between gap-6">
+                <div>
+                  <div className="w-10 h-10 rounded-lg bg-[#352b47] text-[#c4b5fd] flex items-center justify-center mb-5">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold">
+                    02. Complete element library
+                  </h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#cfc6db]">
+                    Combine typography, geometric shapes, arrows, locally bundled vector icons, uploaded photography, editable data charts, styled tables, and one-click reusable layout blocks.
+                  </p>
+                </div>
+                <div className="border-t border-[#383242] pt-5 space-y-2.5 text-sm text-[#e4dee9]">
+                  <div>Layer reordering &amp; opacity controls</div>
+                  <div>Solid, linear &amp; radial gradient backgrounds</div>
+                  <div>Custom themes saved to your account</div>
+                </div>
+              </div>
+
+              <div className="bg-[#f4f1f8] border border-[#e4dee9] rounded-xl p-8">
+                <div className="w-10 h-10 rounded-lg bg-white text-[#6d28d9] border border-[#e4dee9] flex items-center justify-center mb-5">
+                  <Play className="w-5 h-5" />
+                </div>
+                <h3 className="font-display text-xl font-bold text-[#1c1921]">
+                  03. Full-screen presenter mode
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#4a4354]">
+                  Run distraction-free slideshows with keyboard navigation, progress bar, slide overview jump grid, and toggleable presenter notes.
+                </p>
+              </div>
+
+              <div className="lg:col-span-2 bg-[#faf9f7] border border-[#e4dee9] rounded-xl p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                <div className="max-w-lg">
+                  <div className="w-10 h-10 rounded-lg bg-[#ede9fe] text-[#6d28d9] flex items-center justify-center mb-5">
+                    <Download className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-[#1c1921]">
+                    04. Portable exports &amp; local backups
+                  </h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#4a4354]">
+                    Export editable JSON projects, high-DPI PNG slides, server-generated multi-page PDF decks, or print-friendly layouts. Restore an entire workspace backup anytime.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="px-5 py-2.5 text-sm font-semibold text-[#1c1921] bg-white hover:bg-[#f4f1f8] border border-[#e4dee9] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Open studio
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Templates Preview Strip */}
+        <section id="templates" className="max-w-[1280px] mx-auto px-6 py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+              <h2 className="font-display text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-[#1c1921]">
+                Start from eight curated deck structures
+              </h2>
+              <p className="mt-2 text-[16px] text-[#4a4354]">
+                Every template opens as fully editable shapes, text, charts, and tables.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#6d28d9] hover:text-[#5b21b6] whitespace-nowrap cursor-pointer"
+            >
+              <LayoutTemplate className="w-4 h-4" />
+              Use templates in studio
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {BUILT_IN_TEMPLATES.map((tpl) => (
+              <div
+                key={tpl.id}
+                className="group bg-white border border-[#e4dee9] rounded-xl overflow-hidden hover:border-[#b5a6c7] transition-colors flex flex-col"
+              >
+                <div className="aspect-[16/9] bg-[#f4f1f8] overflow-hidden border-b border-[#e4dee9] relative">
+                  <ScaledSlideFrame
+                    slide={tpl.slides[0]}
+                    dimensions={tpl.dimensions}
+                  />
