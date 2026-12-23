@@ -298,3 +298,103 @@ const ChartVisual: React.FC<{ el: ChartElement }> = ({ el }) => {
               labels.map((lbl, i) => {
                 const groupW = cw / Math.max(1, labels.length);
                 const gap = 5;
+                const sc = Math.max(1, series.length);
+                const bw = Math.max(8, (groupW * 0.66 - gap * (sc - 1)) / sc);
+                const startX = i * groupW + groupW * 0.17;
+                return (
+                  <g key={`bar-${lbl}-${i}`}>
+                    {series.map((s, si) => {
+                      const val = s.values[i] ?? 0;
+                      const bh = Math.max(2, (Math.max(0, val) / maxVal) * ch);
+                      const bx = startX + si * (bw + gap);
+                      const by = ch - bh;
+                      return (
+                        <g key={`b-${si}`}>
+                          <rect x={bx} y={by} width={bw} height={bh} rx="4" fill={s.color} />
+                          {showValues && sc <= 2 && (
+                            <text
+                              x={bx + bw / 2}
+                              y={by - 6}
+                              fontSize="11"
+                              textAnchor="middle"
+                              fill={textColor || '#1c1921'}
+                              style={{ fontFamily: 'IBM Plex Mono, monospace' }}
+                            >
+                              {val}
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })}
+                  </g>
+                );
+              })
+            )}
+
+            {labels.map((lbl, i) => {
+              const lx =
+                chartType === 'line' || chartType === 'area'
+                  ? labels.length > 1
+                    ? (i * cw) / (labels.length - 1)
+                    : cw / 2
+                  : (i + 0.5) * (cw / Math.max(1, labels.length));
+              return (
+                <text
+                  key={`xl-${i}`}
+                  x={lx}
+                  y={ch + 20}
+                  fontSize="12"
+                  textAnchor="middle"
+                  fill={textColor || '#1c1921'}
+                  style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                >
+                  {lbl}
+                </text>
+              );
+            })}
+
+            {showLegend && (
+              <g transform={`translate(0, ${ch + 34})`}>
+                {series.map((s, si) => (
+                  <g key={`lg-${si}`} transform={`translate(${si * 116}, 0)`}>
+                    <rect width="10" height="10" rx="2" fill={s.color} y="2" />
+                    <text
+                      x="16"
+                      y="11"
+                      fontSize="12"
+                      fill={textColor || '#1c1921'}
+                      style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                    >
+                      {s.name}
+                    </text>
+                  </g>
+                ))}
+              </g>
+            )}
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+};
+
+interface ElementVisualProps {
+  element: SlideElement;
+  editing?: boolean;
+  onTextChange?: (nextContent: string) => void;
+  onTextBlur?: () => void;
+}
+
+export const ElementVisual: React.FC<ElementVisualProps> = ({
+  element,
+  editing = false,
+  onTextChange,
+  onTextBlur,
+}) => {
+  const [imgError, setImgError] = useState(false);
+
+  if (element.type === 'text') {
+    const alignItems =
+      element.verticalAlign === 'middle'
+        ? 'center'
+        : element.verticalAlign === 'bottom'
