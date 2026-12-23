@@ -582,3 +582,120 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
+                    onClick={() =>
+                      onUpdateElement(
+                        selected.id,
+                        { fontWeight: selected.fontWeight >= 600 ? 400 : 700 },
+                        true
+                      )
+                    }
+                    className={`p-2 rounded border cursor-pointer ${
+                      selected.fontWeight >= 600
+                        ? 'border-[#6d28d9] bg-[#ede9fe] text-[#4c1d95]'
+                        : 'border-[#e4dee9] hover:bg-[#f4f1f8]'
+                    }`}
+                  >
+                    <Bold className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateElement(
+                        selected.id,
+                        { fontStyle: selected.fontStyle === 'italic' ? 'normal' : 'italic' },
+                        true
+                      )
+                    }
+                    className={`p-2 rounded border cursor-pointer ${
+                      selected.fontStyle === 'italic'
+                        ? 'border-[#6d28d9] bg-[#ede9fe] text-[#4c1d95]'
+                        : 'border-[#e4dee9] hover:bg-[#f4f1f8]'
+                    }`}
+                  >
+                    <Italic className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onUpdateElement(
+                        selected.id,
+                        { textDecoration: selected.textDecoration === 'underline' ? 'none' : 'underline' },
+                        true
+                      )
+                    }
+                    className={`p-2 rounded border cursor-pointer ${
+                      selected.textDecoration === 'underline'
+                        ? 'border-[#6d28d9] bg-[#ede9fe] text-[#4c1d95]'
+                        : 'border-[#e4dee9] hover:bg-[#f4f1f8]'
+                    }`}
+                  >
+                    <Underline className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="w-px h-5 bg-[#e4dee9] mx-0.5" />
+                  {[
+                    { val: 'left' as const, Icon: AlignLeft },
+                    { val: 'center' as const, Icon: AlignCenter },
+                    { val: 'right' as const, Icon: AlignRight },
+                    { val: 'justify' as const, Icon: AlignJustify },
+                  ].map(({ val, Icon }) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => onUpdateElement(selected.id, { textAlign: val }, true)}
+                      className={`p-2 rounded border cursor-pointer ${
+                        selected.textAlign === val
+                          ? 'border-[#6d28d9] bg-[#ede9fe] text-[#4c1d95]'
+                          : 'border-[#e4dee9] hover:bg-[#f4f1f8]'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <NumberField
+                    label="LH"
+                    value={selected.lineHeight}
+                    min={0.8}
+                    max={3}
+                    step={0.05}
+                    onChange={(v) => onUpdateElement(selected.id, { lineHeight: v }, true)}
+                  />
+                  <NumberField
+                    label="LS"
+                    value={selected.letterSpacing}
+                    min={-4}
+                    max={20}
+                    step={0.2}
+                    onChange={(v) => onUpdateElement(selected.id, { letterSpacing: v }, true)}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <ColorField
+                    label="Text color"
+                    value={selected.color}
+                    onChange={(c) => onUpdateElement(selected.id, { color: c }, true)}
+                  />
+                  <ColorField
+                    label="Fill"
+                    value={selected.backgroundColor || 'transparent'}
+                    onChange={(c) => onUpdateElement(selected.id, { backgroundColor: c }, true)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* SHAPE PROPERTIES */}
+            {selected.type === 'shape' && (
+              <div className="space-y-3 pt-3 border-t border-[#e4dee9]">
+                <SectionTitle>Shape style</SectionTitle>
+                <div className="grid grid-cols-2 gap-2">
+                  <ColorField
+                    label="Fill"
+                    value={selected.fill}
+                    onChange={(c) => onUpdateElement(selected.id, { fill: c }, true)}
+                  />
+                  <ColorField
+                    label="Stroke"
