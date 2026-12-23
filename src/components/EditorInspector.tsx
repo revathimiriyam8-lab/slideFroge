@@ -465,3 +465,120 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
+                <button
+                  type="button"
+                  title="Delete (Del)"
+                  onClick={onDeleteSelected}
+                  className="p-1.5 rounded hover:bg-[#fef2f2] text-[#991b1b] cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Position & Size */}
+            <div>
+              <SectionTitle>Position &amp; size</SectionTitle>
+              <div className="grid grid-cols-2 gap-2">
+                <NumberField label="X" value={selected.x} onChange={(v) => onUpdateElement(selected.id, { x: v }, true)} />
+                <NumberField label="Y" value={selected.y} onChange={(v) => onUpdateElement(selected.id, { y: v }, true)} />
+                <NumberField label="W" value={selected.width} min={12} onChange={(v) => onUpdateElement(selected.id, { width: Math.max(12, v) }, true)} />
+                <NumberField label="H" value={selected.height} min={12} onChange={(v) => onUpdateElement(selected.id, { height: Math.max(12, v) }, true)} />
+                <NumberField label="°" value={selected.rotation} min={-360} max={360} onChange={(v) => onUpdateElement(selected.id, { rotation: v }, true)} />
+                <NumberField
+                  label="%"
+                  value={Math.round((selected.opacity ?? 1) * 100)}
+                  min={0}
+                  max={100}
+                  onChange={(v) => onUpdateElement(selected.id, { opacity: Math.max(0, Math.min(1, v / 100)) }, true)}
+                />
+              </div>
+            </div>
+
+            {/* Align & Layering */}
+            <div>
+              <SectionTitle>Align &amp; layer order</SectionTitle>
+              <div className="grid grid-cols-6 gap-1 mb-2">
+                {[
+                  { mode: 'left' as const, Icon: AlignStartHorizontal, title: 'Align left' },
+                  { mode: 'centerH' as const, Icon: AlignCenterHorizontal, title: 'Center horizontally' },
+                  { mode: 'right' as const, Icon: AlignEndHorizontal, title: 'Align right' },
+                  { mode: 'top' as const, Icon: AlignStartVertical, title: 'Align top' },
+                  { mode: 'centerV' as const, Icon: AlignCenterVertical, title: 'Center vertically' },
+                  { mode: 'bottom' as const, Icon: AlignEndVertical, title: 'Align bottom' },
+                ].map(({ mode, Icon, title }) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    title={title}
+                    onClick={() => onAlign(mode)}
+                    className="p-1.5 rounded border border-[#e4dee9] hover:bg-[#f4f1f8] flex items-center justify-center cursor-pointer"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-[#1c1921]" />
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-4 gap-1">
+                {[
+                  { act: 'front' as const, Icon: ArrowUpToLine, title: 'Bring to front' },
+                  { act: 'forward' as const, Icon: ChevronUp, title: 'Bring forward' },
+                  { act: 'backward' as const, Icon: ChevronDown, title: 'Send backward' },
+                  { act: 'back' as const, Icon: ArrowDownToLine, title: 'Send to back' },
+                ].map(({ act, Icon, title }) => (
+                  <button
+                    key={act}
+                    type="button"
+                    title={title}
+                    onClick={() => onLayerAction(act)}
+                    className="py-1.5 rounded border border-[#e4dee9] hover:bg-[#f4f1f8] flex items-center justify-center cursor-pointer"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-[#1c1921]" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* TEXT PROPERTIES */}
+            {selected.type === 'text' && (
+              <div className="space-y-3 pt-3 border-t border-[#e4dee9]">
+                <SectionTitle>Typography</SectionTitle>
+                <select
+                  value={selected.fontFamily}
+                  onChange={(e) => onUpdateElement(selected.id, { fontFamily: e.target.value }, true)}
+                  className="w-full px-2.5 py-2 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                >
+                  {FONT_FAMILIES.map((f) => (
+                    <option key={f.value} value={f.value}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+                <div className="grid grid-cols-2 gap-2">
+                  <NumberField
+                    label="Sz"
+                    value={selected.fontSize}
+                    min={8}
+                    max={180}
+                    onChange={(v) => onUpdateElement(selected.id, { fontSize: Math.max(8, v) }, true)}
+                  />
+                  <select
+                    value={selected.fontWeight}
+                    onChange={(e) =>
+                      onUpdateElement(
+                        selected.id,
+                        { fontWeight: Number(e.target.value) as TextElement['fontWeight'] },
+                        true
+                      )
+                    }
+                    className="px-2 py-1 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                  >
+                    <option value={400}>Regular</option>
+                    <option value={500}>Medium</option>
+                    <option value={600}>SemiBold</option>
+                    <option value={700}>Bold</option>
+                  </select>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
