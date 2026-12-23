@@ -1049,3 +1049,119 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
                       className="accent-[#6d28d9]"
                     />
                     Legend
+                  </label>
+                  <label className="inline-flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selected.showValues}
+                      onChange={(e) => updateChart(selected, { showValues: e.target.checked })}
+                      className="accent-[#6d28d9]"
+                    />
+                    Values
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* TABLE PROPERTIES */}
+            {selected.type === 'table' && (
+              <div className="space-y-3 pt-3 border-t border-[#e4dee9]">
+                <SectionTitle>Table data</SectionTitle>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const cols = selected.rows[0]?.length || 3;
+                      updateTable(selected, {
+                        rows: [...selected.rows, Array.from({ length: cols }, () => 'New cell')],
+                      });
+                    }}
+                    className="py-1.5 text-xs font-semibold bg-[#f4f1f8] hover:bg-[#ede9fe] rounded-md cursor-pointer"
+                  >
+                    + Row
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateTable(selected, {
+                        rows: selected.rows.map((r, ri) => [...r, ri === 0 ? `Col ${r.length + 1}` : 'Value']),
+                      });
+                    }}
+                    className="py-1.5 text-xs font-semibold bg-[#f4f1f8] hover:bg-[#ede9fe] rounded-md cursor-pointer"
+                  >
+                    + Column
+                  </button>
+                  {selected.rows.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => updateTable(selected, { rows: selected.rows.slice(0, -1) })}
+                      className="py-1 text-[11px] font-medium text-[#991b1b] hover:bg-[#fef2f2] rounded cursor-pointer"
+                    >
+                      − Remove last row
+                    </button>
+                  )}
+                  {(selected.rows[0]?.length || 0) > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => updateTable(selected, { rows: selected.rows.map((r) => r.slice(0, -1)) })}
+                      className="py-1 text-[11px] font-medium text-[#991b1b] hover:bg-[#fef2f2] rounded cursor-pointer"
+                    >
+                      − Remove last col
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-52 overflow-auto border border-[#e4dee9] rounded-lg divide-y divide-[#e4dee9]">
+                  {selected.rows.map((row, ri) => (
+                    <div key={`t-edit-${ri}`} className="flex">
+                      {row.map((cell, ci) => (
+                        <input
+                          key={`tc-${ri}-${ci}`}
+                          type="text"
+                          value={cell}
+                          onChange={(e) => {
+                            const nextRows = selected.rows.map((r, rIndex) =>
+                              rIndex === ri
+                                ? r.map((c, cIndex) => (cIndex === ci ? e.target.value : c))
+                                : r
+                            );
+                            updateTable(selected, { rows: nextRows });
+                          }}
+                          className={`min-w-[68px] flex-1 px-1.5 py-1 text-[11px] border-r last:border-r-0 border-[#e4dee9] focus:outline-none focus:bg-[#ede9fe]/40 ${
+                            ri === 0 && selected.headerRow ? 'font-semibold bg-[#f4f1f8]' : 'bg-white'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <ColorField
+                    label="Header bg"
+                    value={selected.headerBg}
+                    onChange={(c) => updateTable(selected, { headerBg: c })}
+                  />
+                  <ColorField
+                    label="Stripe bg"
+                    value={selected.altRowBg}
+                    onChange={(c) => updateTable(selected, { altRowBg: c })}
+                  />
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selected.headerRow}
+                    onChange={(e) => updateTable(selected, { headerRow: e.target.checked })}
+                    className="accent-[#6d28d9]"
+                  />
+                  Style first row as header
+                </label>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+};
