@@ -398,3 +398,103 @@ export const ElementVisual: React.FC<ElementVisualProps> = ({
       element.verticalAlign === 'middle'
         ? 'center'
         : element.verticalAlign === 'bottom'
+          ? 'flex-end'
+          : 'flex-start';
+
+    if (editing) {
+      return (
+        <textarea
+          autoFocus
+          value={element.content}
+          onChange={(e) => onTextChange?.(e.target.value)}
+          onBlur={() => onTextBlur?.()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full h-full resize-none outline-none bg-transparent border-none overflow-hidden"
+          style={{
+            fontFamily: element.fontFamily,
+            fontSize: `${element.fontSize}px`,
+            fontWeight: element.fontWeight,
+            fontStyle: element.fontStyle,
+            textDecoration: element.textDecoration,
+            textAlign: element.textAlign,
+            lineHeight: element.lineHeight,
+            letterSpacing: `${element.letterSpacing}px`,
+            color: element.color,
+            backgroundColor: element.backgroundColor || 'transparent',
+            borderRadius: element.borderRadius ?? 0,
+            padding: element.padding ?? 0,
+          }}
+        />
+      );
+    }
+
+    return (
+      <div
+        className="w-full h-full flex overflow-hidden whitespace-pre-wrap break-words"
+        style={{
+          alignItems,
+          backgroundColor: element.backgroundColor || 'transparent',
+          borderRadius: element.borderRadius ?? 0,
+          padding: element.padding ?? 0,
+        }}
+      >
+        <div
+          className="w-full"
+          style={{
+            fontFamily: element.fontFamily,
+            fontSize: `${element.fontSize}px`,
+            fontWeight: element.fontWeight,
+            fontStyle: element.fontStyle,
+            textDecoration: element.textDecoration,
+            textAlign: element.textAlign,
+            lineHeight: element.lineHeight,
+            letterSpacing: `${element.letterSpacing}px`,
+            color: element.color,
+          }}
+        >
+          {element.content}
+        </div>
+      </div>
+    );
+  }
+
+  if (element.type === 'shape') {
+    const { width, height, shape, fill, stroke, strokeWidth, borderRadius } = element;
+    const isSvgPoly = shape === 'triangle' || shape === 'diamond' || shape === 'star';
+
+    return (
+      <div
+        className="relative w-full h-full flex items-center justify-center"
+        style={{
+          boxShadow: element.shadow ? '0 10px 26px rgba(28, 25, 33, 0.12)' : undefined,
+        }}
+      >
+        {isSvgPoly ? (
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full">
+            {shape === 'triangle' && (
+              <polygon
+                points="50,3 97,97 3,97"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {shape === 'diamond' && (
+              <polygon
+                points="50,2 98,50 50,98 2,50"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+                vectorEffect="non-scaling-stroke"
+              />
+            )}
+            {shape === 'star' && (
+              <polygon
+                points="50,3 63,36 98,38 71,61 79,95 50,77 21,95 29,61 2,38 37,36"
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={strokeWidth}
+                vectorEffect="non-scaling-stroke"
+              />
