@@ -478,3 +478,98 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                                 }}
                                 className="p-1.5 rounded hover:bg-[#f4f1f8] text-[#6f667d] hover:text-[#1c1921] cursor-pointer"
                               >
+                                <Edit3 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Duplicate"
+                                onClick={() => handleDuplicate(deck)}
+                                className="p-1.5 rounded hover:bg-[#f4f1f8] text-[#6f667d] hover:text-[#1c1921] cursor-pointer"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                title="Delete"
+                                onClick={() => setConfirmDeleteId(deck.id)}
+                                className="p-1.5 rounded hover:bg-[#fef2f2] text-[#6f667d] hover:text-[#991b1b] cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Quick Template Start Row */}
+              <div className="pt-6 border-t border-[#e4dee9]">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="font-display text-xl font-bold text-[#1c1921]">
+                    Start from a template
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => onSectionChange('templates')}
+                    className="text-xs font-semibold text-[#6d28d9] hover:text-[#5b21b6] cursor-pointer"
+                  >
+                    Browse all {BUILT_IN_TEMPLATES.length} templates
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  {BUILT_IN_TEMPLATES.slice(0, 4).map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => onOpenCreate(tpl)}
+                      className="bg-white border border-[#e4dee9] hover:border-[#6d28d9] rounded-xl overflow-hidden text-left transition-colors cursor-pointer"
+                    >
+                      <div className="aspect-[16/9] bg-[#f4f1f8] border-b border-[#e4dee9] overflow-hidden relative">
+                        <ScaledSlideFrame
+                          slide={tpl.slides[0]}
+                          dimensions={tpl.dimensions}
+                        />
+                      </div>
+                      <div className="p-3">
+                        <div className="text-[11px] font-medium text-[#6d28d9]">{tpl.category}</div>
+                        <div className="text-xs font-semibold text-[#1c1921] truncate mt-0.5">
+                          {tpl.title}
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {section === 'templates' && (
+            <TemplatesView
+              customThemes={customThemes}
+              onUseTemplate={(tpl) => onOpenCreate(tpl)}
+              onThemesChanged={onRefreshThemes}
+            />
+          )}
+
+          {section === 'assets' && (
+            <AssetLibraryView assets={assets} onRefresh={onRefreshAssets} />
+          )}
+
+          {section === 'settings' && (
+            <SettingsView
+              user={user}
+              preferences={preferences}
+              customThemes={customThemes}
+              onUserUpdated={onUserUpdated}
+              onPreferencesUpdated={onPreferencesUpdated}
+              onWorkspaceRestored={onRefreshAll}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};
