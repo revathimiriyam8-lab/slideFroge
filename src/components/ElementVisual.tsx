@@ -198,3 +198,103 @@ const ChartVisual: React.FC<{ el: ChartElement }> = ({ el }) => {
                       rx="4"
                       fill={primary.color || '#6d28d9'}
                     />
+                    {showValues && (
+                      <text
+                        x={barAreaX + bw + 8}
+                        y={y + bh / 2 + 4}
+                        fontSize="12"
+                        fontWeight="600"
+                        fill={textColor || '#1c1921'}
+                        style={{ fontFamily: 'IBM Plex Mono, monospace' }}
+                      >
+                        {val}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })() : (
+          <g transform={`translate(${padX}, 14)`}>
+            {showGrid &&
+              [0, 0.25, 0.5, 0.75, 1].map((t) => {
+                const gy = ch * t;
+                const gv = Math.round(maxVal * (1 - t));
+                return (
+                  <g key={`grid-${t}`}>
+                    <line
+                      x1="0"
+                      y1={gy}
+                      x2={cw}
+                      y2={gy}
+                      stroke="rgba(128,120,145,0.22)"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x="-8"
+                      y={gy + 4}
+                      fontSize="11"
+                      textAnchor="end"
+                      fill={textColor || '#6f667d'}
+                      opacity="0.7"
+                      style={{ fontFamily: 'IBM Plex Mono, monospace' }}
+                    >
+                      {gv}
+                    </text>
+                  </g>
+                );
+              })}
+
+            {chartType === 'line' || chartType === 'area' ? (
+              series.map((s, si) => {
+                const pts = s.values.map((v, i) => ({
+                  x: s.values.length > 1 ? (i * cw) / (s.values.length - 1) : cw / 2,
+                  y: ch - (Math.max(0, v) / maxVal) * ch,
+                  v,
+                }));
+                if (pts.length < 1) return null;
+                const linePath = pts
+                  .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+                  .join(' ');
+                const areaPath =
+                  pts.length > 1
+                    ? `${linePath} L ${pts[pts.length - 1].x} ${ch} L ${pts[0].x} ${ch} Z`
+                    : '';
+                return (
+                  <g key={`ser-${si}`}>
+                    {chartType === 'area' && areaPath && (
+                      <path d={areaPath} fill={s.color} fillOpacity="0.18" />
+                    )}
+                    <path
+                      d={linePath}
+                      fill="none"
+                      stroke={s.color}
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {pts.map((p, pi) => (
+                      <g key={`pt-${pi}`}>
+                        <circle cx={p.x} cy={p.y} r="4.5" fill={s.color} />
+                        {showValues && (
+                          <text
+                            x={p.x}
+                            y={p.y - 10}
+                            fontSize="11"
+                            textAnchor="middle"
+                            fill={textColor || '#1c1921'}
+                            style={{ fontFamily: 'IBM Plex Mono, monospace' }}
+                          >
+                            {p.v}
+                          </text>
+                        )}
+                      </g>
+                    ))}
+                  </g>
+                );
+              })
+            ) : (
+              labels.map((lbl, i) => {
+                const groupW = cw / Math.max(1, labels.length);
+                const gap = 5;
