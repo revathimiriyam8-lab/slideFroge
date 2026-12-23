@@ -290,3 +290,148 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
   };
 
   const handleAddSlide = () => {
+    const newSlide = createBlankSlide(theme, `Slide ${slides.length + 1}`);
+    updateSlides((prev) => {
+      const next = [...prev];
+      next.splice(activeSlideIndex + 1, 0, newSlide);
+      return next;
+    }, true);
+    setActiveSlideIndex(activeSlideIndex + 1);
+    setSelectedIds([]);
+  };
+
+  const handleDuplicateSlide = (idx: number) => {
+    const copy = duplicateSlide(slides[idx]);
+    updateSlides((prev) => {
+      const next = [...prev];
+      next.splice(idx + 1, 0, copy);
+      return next;
+    }, true);
+    setActiveSlideIndex(idx + 1);
+    setSelectedIds([]);
+  };
+
+  const handleDeleteSlide = (idx: number) => {
+    if (slides.length <= 1) {
+      showToast('A presentation needs at least one slide.');
+      return;
+    }
+    updateSlides((prev) => prev.filter((_, i) => i !== idx), true);
+    setActiveSlideIndex((prev) => Math.max(0, Math.min(prev, slides.length - 2)));
+    setSelectedIds([]);
+  };
+
+  const handleMoveSlide = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= slides.length) return;
+    updateSlides((prev) => reorderArray(prev, from, to), true);
+    setActiveSlideIndex(to);
+  };
+
+  const handleDeleteSelected = useCallback(() => {
+    if (selectedIds.length === 0) return;
+    updateActiveSlide(
+      { elements: activeSlide.elements.filter((e) => !selectedIds.includes(e.id)) },
+      true
+    );
+    setSelectedIds([]);
+    setEditingTextId(null);
+  }, [activeSlide.elements, selectedIds, updateActiveSlide]);
+
+  const handleDuplicateSelected = useCallback(() => {
+    if (selectedIds.length === 0) return;
+    const copies = activeSlide.elements
+      .filter((e) => selectedIds.includes(e.id))
+      .map((e) => cloneElement(e, 24));
+    updateActiveSlide(
+      { elements: [...activeSlide.elements, ...copies] },
+      true
+    );
+    setSelectedIds(copies.map((c) => c.id));
+  }, [activeSlide.elements, selectedIds, updateActiveSlide]);
+
+  const handleLayerAction = (action: 'front' | 'forward' | 'backward' | 'back') => {
+    if (selectedIds.length !== 1) return;
+    updateActiveSlide(
+      { elements: moveElementLayer(activeSlide.elements, selectedIds[0], action) },
+      true
+    );
+  };
+
+  const handleAlign = (mode: AlignMode) => {
+    updateActiveSlide(
+      {
+        elements: alignElements(
+          activeSlide.elements,
+          selectedIds,
+          mode,
+          deck.dimensions.width,
+          deck.dimensions.height
+        ),
+      },
+      true
+    );
+  };
+
+  const handleDistribute = (axis: 'horizontal' | 'vertical') => {
+    updateActiveSlide(
+      { elements: distributeElements(activeSlide.elements, selectedIds, axis) },
+      true
+    );
+  };
+
+  const handleApplyBgToAll = (bg: SlideBackground) => {
+    updateSlides(
+      (prev) => prev.map((s) => ({ ...s, background: { ...bg } })),
+      true
+    );
+    showToast('Background applied to all slides.');
+  };
+
+  const handleSaveAsCustomTheme = async () => {
+    try {
+      const bgHex =
+        activeSlide.background.type === 'gradient'
+          ? activeSlide.background.gradientStart || '#faf9f7'
+          : activeSlide.background.color || '#faf9f7';
+      await api.themes.create({
+        name: `${deck.title.slice(0, 24)} Theme`,
+        description: `Saved from ${deck.title}`,
+        palette: {
+          ...theme.palette,
+          background: bgHex,
+        },
+        fonts: theme.fonts,
+        slideBg: { ...activeSlide.background },
+      });
+      await onThemesChanged();
+      showToast('Custom theme saved to your account.');
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Failed to save theme.');
+    }
+  };
+
+  const handleUploadImageInline = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const res = await api.assets.upload(file);
+      await onRefreshAssets();
+      if (assetPickerMode === 'imageReplace' && selectedIds.length === 1) {
+        updateElement(selectedIds[0], { src: res.asset.url, assetId: res.asset.id, alt: res.asset.originalName }, true);
+      } else if (assetPickerMode === 'slideBg') {
+        updateActiveSlide({ background: { ...activeSlide.background, type: 'image', imageUrl: res.asset.url, imageOpacity: 0.85 } }, true);
+      } else {
+        insertElements([createImageElement(res.asset.url, res.asset.originalName, res.asset.id)]);
+      }
+      setAssetPickerMode(null);
+      showToast('Image uploaded and added.');
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Image upload failed.');
+    } finally {
+      if (uploadInputRef.current) uploadInputRef.current.value = '';
+    }
+  };
+
+  // Drag / Resize / Rotate Mouse Tracking
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      const drag = dragRef.current;
