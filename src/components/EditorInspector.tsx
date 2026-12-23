@@ -232,3 +232,120 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
                         onUpdateSlide({ background: { ...slide.background, gradientStart: c } }, true)
                       }
                     />
+                    <ColorField
+                      label="End color"
+                      value={slide.background.gradientEnd || '#3b1d5e'}
+                      onChange={(c) =>
+                        onUpdateSlide({ background: { ...slide.background, gradientEnd: c } }, true)
+                      }
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={slide.background.gradientType || 'linear'}
+                      onChange={(e) =>
+                        onUpdateSlide(
+                          {
+                            background: {
+                              ...slide.background,
+                              gradientType: e.target.value as 'linear' | 'radial',
+                            },
+                          },
+                          true
+                        )
+                      }
+                      className="flex-1 px-2.5 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                    >
+                      <option value="linear">Linear</option>
+                      <option value="radial">Radial</option>
+                    </select>
+                    {slide.background.gradientType !== 'radial' && (
+                      <div className="w-24">
+                        <NumberField
+                          label="°"
+                          value={slide.background.gradientAngle ?? 135}
+                          min={0}
+                          max={360}
+                          onChange={(val) =>
+                            onUpdateSlide(
+                              { background: { ...slide.background, gradientAngle: val } },
+                              true
+                            )
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      ['#1c1921', '#3b1d5e'],
+                      ['#faf9f7', '#ede9fe'],
+                      ['#2b183d', '#581c87'],
+                      ['#f5f2fa', '#dfd5eb'],
+                    ].map(([s, e]) => (
+                      <button
+                        key={`${s}-${e}`}
+                        type="button"
+                        onClick={() =>
+                          onUpdateSlide(
+                            {
+                              background: {
+                                ...slide.background,
+                                type: 'gradient',
+                                gradientType: 'linear',
+                                gradientStart: s,
+                                gradientEnd: e,
+                                gradientAngle: 135,
+                              },
+                            },
+                            true
+                          )
+                        }
+                        className="w-9 h-6 rounded border border-[#d1c7dd] cursor-pointer"
+                        style={{ background: `linear-gradient(135deg, ${s}, ${e})` }}
+                        title="Apply gradient preset"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {slide.background.type === 'image' && (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => onOpenAssetPicker('slideBg')}
+                    className="w-full py-2 px-3 text-xs font-semibold text-[#1c1921] bg-[#f4f1f8] hover:bg-[#ede9fe] rounded-lg cursor-pointer"
+                  >
+                    Choose background image
+                  </button>
+                  <label className="block">
+                    <span className="text-[11px] text-[#6f667d]">
+                      Image opacity ({Math.round((slide.background.imageOpacity ?? 1) * 100)}%)
+                    </span>
+                    <input
+                      type="range"
+                      min={0.1}
+                      max={1}
+                      step={0.05}
+                      value={slide.background.imageOpacity ?? 1}
+                      onChange={(e) =>
+                        onUpdateSlide(
+                          { background: { ...slide.background, imageOpacity: Number(e.target.value) } },
+                          false
+                        )
+                      }
+                      className="w-full accent-[#6d28d9]"
+                    />
+                  </label>
+                  <ColorField
+                    label="Base tint behind image"
+                    value={slide.background.color}
+                    onChange={(c) => onUpdateSlide({ background: { ...slide.background, color: c } }, true)}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-[#e4dee9] space-y-2">
+              <button
