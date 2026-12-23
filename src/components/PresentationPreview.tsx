@@ -170,3 +170,88 @@ export const PresentationPreview: React.FC<PresentationPreviewProps> = ({
                 : 'No presenter notes recorded for this slide.'}
             </div>
             {index < slides.length - 1 && (
+              <div className="mt-4 pt-4 border-t border-[#322b3d]">
+                <div className="text-xs text-[#9c93aa] mb-1">Up next</div>
+                <div className="text-xs font-medium text-[#e4dee9] truncate">
+                  {index + 2}. {slides[index + 1].title}
+                </div>
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+
+      {/* Presenter Control Bar */}
+      <div className="h-14 shrink-0 bg-[#1c1921] border-t border-[#322b3d] px-5 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="text-sm font-semibold truncate">{presentation.title}</span>
+          <span className="text-xs text-[#9c93aa] tabular-nums shrink-0">
+            {String(index + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={index === 0}
+            onClick={() => setIndex((i) => Math.max(0, i - 1))}
+            aria-label="Previous slide"
+            className="p-2 rounded-lg bg-[#2b2535] hover:bg-[#3b3349] disabled:opacity-35 cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            disabled={index >= slides.length - 1}
+            onClick={() => setIndex((i) => Math.min(slides.length - 1, i + 1))}
+            aria-label="Next slide"
+            className="p-2 rounded-lg bg-[#2b2535] hover:bg-[#3b3349] disabled:opacity-35 cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setShowGrid((v) => !v)}
+            title="Slide grid (G)"
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg inline-flex items-center gap-1.5 cursor-pointer ${
+              showGrid ? 'bg-[#6d28d9] text-white' : 'bg-[#2b2535] hover:bg-[#3b3349] text-[#e4dee9]'
+            }`}
+          >
+            <Grid className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Slides</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowNotes((v) => !v)}
+            title="Presenter notes (N)"
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg inline-flex items-center gap-1.5 cursor-pointer ${
+              showNotes ? 'bg-[#6d28d9] text-white' : 'bg-[#2b2535] hover:bg-[#3b3349] text-[#e4dee9]'
+            }`}
+          >
+            <StickyNote className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Notes</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            title="Toggle fullscreen"
+            className="p-2 rounded-lg bg-[#2b2535] hover:bg-[#3b3349] text-[#e4dee9] cursor-pointer"
+          >
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={onExit}
+            className="ml-1 px-3 py-1.5 text-xs font-semibold bg-[#faf9f7] text-[#1c1921] hover:bg-[#eae4f4] rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+            Exit
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
