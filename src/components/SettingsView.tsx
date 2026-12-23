@@ -212,3 +212,110 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   {t.name}
                 </option>
               ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Auto-save delay (seconds)</label>
+            <input
+              type="number"
+              min={1}
+              max={60}
+              value={prefs.autoSaveSeconds}
+              onChange={(e) => setPrefs((p) => ({ ...p, autoSaveSeconds: Number(e.target.value) || 3 }))}
+              className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Snap grid size (px)</label>
+            <input
+              type="number"
+              min={4}
+              max={64}
+              value={prefs.gridSize}
+              onChange={(e) => setPrefs((p) => ({ ...p, gridSize: Number(e.target.value) || 10 }))}
+              className="w-full px-3 py-2 text-sm font-mono tabular-nums bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-6 pt-1">
+          <label className="inline-flex items-center gap-2 text-sm text-[#1c1921] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={prefs.snapToGrid}
+              onChange={(e) => setPrefs((p) => ({ ...p, snapToGrid: e.target.checked }))}
+              className="accent-[#6d28d9] w-4 h-4"
+            />
+            Snap objects to grid while dragging
+          </label>
+          <label className="inline-flex items-center gap-2 text-sm text-[#1c1921] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={prefs.showSmartGuides}
+              onChange={(e) => setPrefs((p) => ({ ...p, showSmartGuides: e.target.checked }))}
+              className="accent-[#6d28d9] w-4 h-4"
+            />
+            Show center alignment guides
+          </label>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={prefsSaving}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg cursor-pointer"
+          >
+            {prefsSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Save preferences
+          </button>
+          {prefsMessage && <span className="text-xs text-[#4c1d95] font-medium">{prefsMessage}</span>}
+        </div>
+      </form>
+
+      {/* Local Data Backup & Restore */}
+      <div className="bg-white border border-[#e4dee9] rounded-xl p-6 space-y-4">
+        <div>
+          <h2 className="font-display text-lg font-bold text-[#1c1921]">Local data backup &amp; restore</h2>
+          <p className="mt-1 text-sm text-[#6f667d]">
+            Export all your presentations, custom themes, and editor preferences into one portable JSON archive.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleExportBackup}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#1c1921] bg-[#f4f1f8] hover:bg-[#ede9fe] rounded-lg cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            Download backup JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => restoreInputRef.current?.click()}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#1c1921] border border-[#e4dee9] hover:bg-[#faf9f7] rounded-lg cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            Restore from backup
+          </button>
+          <input
+            ref={restoreInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => handleRestoreFile(e.target.files?.[0])}
+          />
+        </div>
+        {backupMessage && (
+          <div className="px-3.5 py-2.5 text-xs font-medium text-[#4c1d95] bg-[#ede9fe] rounded-lg">
+            {backupMessage}
+          </div>
+        )}
+        {backupError && (
+          <div className="px-3.5 py-2.5 text-xs font-medium text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-lg">
+            {backupError}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
