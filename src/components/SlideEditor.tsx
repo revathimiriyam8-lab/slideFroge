@@ -1018,3 +1018,148 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
                       className="p-0.5 rounded hover:bg-[#e4dee9] cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteSlide(idx);
+                      }}
+                      title="Delete slide"
+                      className="p-0.5 rounded hover:bg-[#fef2f2] text-[#991b1b] cursor-pointer"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </aside>
+
+        {/* CENTER: Interactive Editing Canvas */}
+        <main className="flex-1 flex flex-col min-w-0 min-h-0">
+          <div
+            ref={stageRef}
+            onMouseDown={() => {
+              setSelectedIds([]);
+              setEditingTextId(null);
+              setShowShapesMenu(false);
+              setShowBlocksMenu(false);
+            }}
+            className="flex-1 sf-editor-stage overflow-auto flex items-center justify-center p-8 relative"
+          >
+            <div
+              className="relative shrink-0 shadow-[0_14px_40px_rgba(28,25,33,0.14)]"
+              style={{
+                width: deck.dimensions.width * zoom,
+                height: deck.dimensions.height * zoom,
+              }}
+            >
+              <div
+                ref={canvasRef}
+                className="relative origin-top-left overflow-hidden"
+                style={{
+                  width: deck.dimensions.width,
+                  height: deck.dimensions.height,
+                  transform: `scale(${zoom})`,
+                  ...getSlideBackgroundCss(activeSlide.background),
+                }}
+              >
+                {activeSlide.background.type === 'image' && activeSlide.background.imageUrl && (
+                  <img
+                    src={activeSlide.background.imageUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    style={{ opacity: activeSlide.background.imageOpacity ?? 1 }}
+                  />
+                )}
+
+                {/* Smart center alignment guides */}
+                {smartGuideX !== null && (
+                  <div
+                    className="absolute top-0 bottom-0 w-px bg-[#6d28d9] pointer-events-none z-30"
+                    style={{ left: smartGuideX }}
+                  />
+                )}
+                {smartGuideY !== null && (
+                  <div
+                    className="absolute left-0 right-0 h-px bg-[#6d28d9] pointer-events-none z-30"
+                    style={{ top: smartGuideY }}
+                  />
+                )}
+
+                {/* Slide Elements */}
+                {activeSlide.elements.map((el) => {
+                  const isSelected = selectedIds.includes(el.id);
+                  const isEditingThis = editingTextId === el.id;
+
+                  return (
+                    <div
+                      key={el.id}
+                      onMouseDown={(e) => startMoveElement(e, el)}
+                      onDoubleClick={(e) => {
+                        e.stopPropagation();
+                        if (el.type === 'text' && !el.locked) {
+                          setEditingTextId(el.id);
+                          setSelectedIds([el.id]);
+                        }
+                      }}
+                      style={{
+                        position: 'absolute',
+                        left: el.x,
+                        top: el.y,
+                        width: el.width,
+                        height: el.height,
+                        opacity: el.opacity ?? 1,
+                        transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
+                        transformOrigin: 'center center',
+                        cursor: el.locked ? 'default' : isEditingThis ? 'text' : 'move',
+                      }}
+                      className={isSelected ? 'z-20' : ''}
+                    >
+                      <ElementVisual
+                        element={el}
+                        editing={isEditingThis}
+                        onTextChange={(nextContent) => updateElement(el.id, { content: nextContent }, false)}
+                        onTextBlur={() => {
+                          setEditingTextId(null);
+                          scheduleAutoSave();
+                        }}
+                      />
+
+                      {/* Selection Outline + Resize & Rotate Handles */}
+                      {isSelected && (
+                        <div
+                          className="absolute -inset-px pointer-events-none border-2"
+                          style={{ borderColor: el.locked ? '#9c93aa' : '#6d28d9' }}
+                        >
+                          {selectedIds.length === 1 && !el.locked && !isEditingThis && (
+                            <>
+                              {/* Rotation Handle */}
+                              <div
+                                onMouseDown={(e) => startRotate(e, el)}
+                                title="Drag to rotate (Shift snaps 15°)"
+                                className="absolute -top-8 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-[#6d28d9] cursor-grab pointer-events-auto"
+                              />
+                              <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-0.5 h-4 bg-[#6d28d9]" />
+
+                              {(
+                                [
+                                  ['nw', '-top-1.5 -left-1.5 cursor-nwse-resize'],
+                                  ['n', '-top-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                                  ['ne', '-top-1.5 -right-1.5 cursor-nesw-resize'],
+                                  ['e', 'top-1/2 -translate-y-1/2 -right-1.5 cursor-ew-resize'],
+                                  ['se', '-bottom-1.5 -right-1.5 cursor-nwse-resize'],
+                                  ['s', '-bottom-1.5 left-1/2 -translate-x-1/2 cursor-ns-resize'],
+                                  ['sw', '-bottom-1.5 -left-1.5 cursor-nesw-resize'],
+                                  ['w', 'top-1/2 -translate-y-1/2 -left-1.5 cursor-ew-resize'],
+                                ] as const
+                              ).map(([handle, posClass]) => (
+                                <div
+                                  key={handle}
+                                  onMouseDown={(e) => startResize(e, el, handle)}
+                                  className={`absolute w-3 h-3 bg-white border-2 border-[#6d28d9] rounded-sm pointer-events-auto ${posClass}`}
+                                />
+                              ))}
