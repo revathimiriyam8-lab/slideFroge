@@ -98,3 +98,103 @@ const ChartVisual: React.FC<{ el: ChartElement }> = ({ el }) => {
     >
       <div
         className="px-5 pt-4 text-[17px] font-bold truncate"
+        style={{ fontFamily: 'Bricolage Grotesque, sans-serif' }}
+      >
+        {el.title}
+      </div>
+      <svg
+        width={width}
+        height={Math.max(40, height - 42)}
+        viewBox={`0 0 ${width} ${Math.max(40, height - 42)}`}
+        className="flex-1 w-full h-full"
+      >
+        {chartType === 'pie' || chartType === 'donut' ? (() => {
+          const primary = series[0];
+          const vals = primary?.values || [];
+          const total = Math.max(1, vals.reduce((a, b) => a + Math.max(0, b), 0));
+          const cx = width * 0.34;
+          const cy = (height - 46) * 0.5;
+          const radius = Math.min(cw * 0.32, (height - 86) * 0.44);
+          let startAngle = -Math.PI / 2;
+
+          return (
+            <g>
+              {vals.map((v, i) => {
+                const slice = (Math.max(0, v) / total) * Math.PI * 2;
+                const endAngle = startAngle + slice;
+                const x1 = cx + Math.cos(startAngle) * radius;
+                const y1 = cy + Math.sin(startAngle) * radius;
+                const x2 = cx + Math.cos(endAngle) * radius;
+                const y2 = cy + Math.sin(endAngle) * radius;
+                const largeArc = slice > Math.PI ? 1 : 0;
+                const d =
+                  slice >= Math.PI * 1.999
+                    ? `M ${cx - radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx + radius} ${cy} A ${radius} ${radius} 0 1 0 ${cx - radius} ${cy}`
+                    : `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+                startAngle = endAngle;
+                return (
+                  <path
+                    key={`${labels[i]}-${i}`}
+                    d={d}
+                    fill={piePalette[i % piePalette.length]}
+                  />
+                );
+              })}
+              {chartType === 'donut' && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={radius * 0.54}
+                  fill={backgroundColor || '#ffffff'}
+                />
+              )}
+              {labels.map((lbl, i) => {
+                const ly = 34 + i * 28;
+                return (
+                  <g key={`leg-${i}`} transform={`translate(${width * 0.6}, ${ly})`}>
+                    <rect width="12" height="12" rx="3" fill={piePalette[i % piePalette.length]} />
+                    <text
+                      x="20"
+                      y="10.5"
+                      fontSize="13"
+                      fill={textColor || '#1c1921'}
+                      style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}
+                    >
+                      {lbl} ({vals[i] ?? 0})
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })() : chartType === 'horizontalBar' ? (() => {
+          const primary = series[0] || { name: 'Series', color: '#6d28d9', values: [] };
+          const rowH = ch / Math.max(1, labels.length);
+          const barAreaX = 112;
+          const barAreaW = Math.max(40, width - barAreaX - 58);
+          return (
+            <g transform="translate(0, 12)">
+              {labels.map((lbl, i) => {
+                const val = primary.values[i] ?? 0;
+                const bw = Math.max(4, (Math.max(0, val) / maxVal) * barAreaW);
+                const y = i * rowH + rowH * 0.22;
+                const bh = Math.max(10, rowH * 0.52);
+                return (
+                  <g key={`hbar-${i}`}>
+                    <text
+                      x={barAreaX - 12}
+                      y={y + bh / 2 + 4}
+                      fontSize="12"
+                      textAnchor="end"
+                      fill={textColor || '#1c1921'}
+                    >
+                      {lbl}
+                    </text>
+                    <rect
+                      x={barAreaX}
+                      y={y}
+                      width={bw}
+                      height={bh}
+                      rx="4"
+                      fill={primary.color || '#6d28d9'}
+                    />
