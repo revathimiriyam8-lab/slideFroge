@@ -1309,3 +1309,148 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
                 type="button"
                 onClick={() => setAssetPickerMode(null)}
                 className="p-1.5 rounded hover:bg-[#f4f1f8] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => uploadInputRef.current?.click()}
+              className="w-full mb-5 py-3 px-4 border-2 border-dashed border-[#d1c7dd] hover:border-[#6d28d9] bg-[#faf9f7] rounded-xl text-sm font-semibold text-[#1c1921] inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Upload className="w-4 h-4 text-[#6d28d9]" />
+              Upload new local image (PNG, JPG, WEBP, GIF · max 5 MB)
+            </button>
+            <input
+              ref={uploadInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="hidden"
+              onChange={(e) => handleUploadImageInline(e.target.files?.[0])}
+            />
+
+            {assets.length > 0 && (
+              <>
+                <div className="text-xs font-semibold text-[#6f667d] uppercase tracking-wider mb-2">
+                  Your uploaded assets
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 mb-6">
+                  {assets.map((asset) => (
+                    <button
+                      key={asset.id}
+                      type="button"
+                      onClick={() => {
+                        if (assetPickerMode === 'imageReplace' && selectedIds.length === 1) {
+                          updateElement(selectedIds[0], { src: asset.url, assetId: asset.id, alt: asset.originalName }, true);
+                        } else if (assetPickerMode === 'slideBg') {
+                          updateActiveSlide({ background: { ...activeSlide.background, type: 'image', imageUrl: asset.url, imageOpacity: 0.85 } }, true);
+                        } else {
+                          insertElements([createImageElement(asset.url, asset.originalName, asset.id)]);
+                        }
+                        setAssetPickerMode(null);
+                      }}
+                      className="rounded-lg overflow-hidden border border-[#e4dee9] hover:border-[#6d28d9] aspect-[4/3] cursor-pointer"
+                    >
+                      <img src={asset.url} alt={asset.originalName} className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            <div className="text-xs font-semibold text-[#6f667d] uppercase tracking-wider mb-2">
+              Bundled studio backgrounds
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {Object.entries(STUDIO_IMAGES).map(([key, url]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    if (assetPickerMode === 'imageReplace' && selectedIds.length === 1) {
+                      updateElement(selectedIds[0], { src: url, alt: key }, true);
+                    } else if (assetPickerMode === 'slideBg') {
+                      updateActiveSlide({ background: { ...activeSlide.background, type: 'image', imageUrl: url, imageOpacity: 0.7 } }, true);
+                    } else {
+                      insertElements([createImageElement(url, `Studio ${key}`)]);
+                    }
+                    setAssetPickerMode(null);
+                  }}
+                  className="rounded-lg overflow-hidden border border-[#e4dee9] hover:border-[#6d28d9] aspect-[16/10] cursor-pointer"
+                >
+                  <img src={url} alt={key} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Shortcuts Modal */}
+      {showShortcuts && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1921]/50 p-4"
+          onClick={() => setShowShortcuts(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white border border-[#e4dee9] rounded-xl p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-bold">Keyboard shortcuts</h3>
+              <button
+                type="button"
+                onClick={() => setShowShortcuts(false)}
+                className="p-1.5 rounded hover:bg-[#f4f1f8] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="space-y-2.5 text-sm">
+              {[
+                ['Undo / Redo', 'Ctrl + Z / Ctrl + Shift + Z'],
+                ['Save deck', 'Ctrl + S'],
+                ['Duplicate object', 'Ctrl + D'],
+                ['Copy / Paste', 'Ctrl + C / Ctrl + V'],
+                ['Delete selected', 'Delete / Backspace'],
+                ['Nudge position', 'Arrow keys (Shift for 10px)'],
+                ['Edit text inline', 'Double-click text box'],
+                ['Multi-select', 'Shift + Click elements'],
+              ].map(([label, keys]) => (
+                <div key={label} className="flex items-center justify-between py-1 border-b border-[#f0ebf5]">
+                  <span className="text-[#4a4354]">{label}</span>
+                  <kbd className="font-mono text-[11px] bg-[#f4f1f8] px-2 py-0.5 rounded text-[#1c1921]">
+                    {keys}
+                  </kbd>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showExport && (
+        <ExportModal
+          presentation={deck}
+          activeSlideIndex={activeSlideIndex}
+          onClose={() => setShowExport(false)}
+        />
+      )}
+
+      {showPreview && (
+        <PresentationPreview
+          presentation={deck}
+          initialSlideIndex={activeSlideIndex}
+          onExit={() => setShowPreview(false)}
+        />
+      )}
+
+      {toast && (
+        <div className="fixed bottom-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-[#1c1921] text-white text-xs font-medium shadow-lg">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+};
