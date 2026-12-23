@@ -435,3 +435,149 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
       const drag = dragRef.current;
+      if (!drag) return;
+
+      if (drag.kind === 'move') {
+        const dx = (e.clientX - drag.startX) / zoom;
+        const dy = (e.clientY - drag.startY) / zoom;
+        const snap = preferences.snapToGrid ? preferences.gridSize || 10 : 1;
+        let nextGuideX: number | null = null;
+        let nextGuideY: number | null = null;
+
+        setDeck((prev) => ({
+          ...prev,
+          slides: prev.slides.map((s, si) => {
+            if (si !== activeSlideIndex) return s;
+            return {
+              ...s,
+              elements: s.elements.map((el) => {
+                const init = drag.initialPositions[el.id];
+                if (!init) return el;
+                let nx = Math.round((init.x + dx) / snap) * snap;
+                let ny = Math.round((init.y + dy) / snap) * snap;
+                if (preferences.showSmartGuides && Object.keys(drag.initialPositions).length === 1) {
+                  const centerCanvasX = prev.dimensions.width / 2;
+                  const centerCanvasY = prev.dimensions.height / 2;
+                  const elCenterX = nx + el.width / 2;
+                  const elCenterY = ny + el.height / 2;
+                  if (Math.abs(elCenterX - centerCanvasX) < 8) {
+                    nx = centerCanvasX - el.width / 2;
+                    nextGuideX = centerCanvasX;
+                  }
+                  if (Math.abs(elCenterY - centerCanvasY) < 8) {
+                    ny = centerCanvasY - el.height / 2;
+                    nextGuideY = centerCanvasY;
+                  }
+                }
+                return { ...el, x: nx, y: ny };
+              }),
+            };
+          }),
+        }));
+        setSmartGuideX(nextGuideX);
+        setSmartGuideY(nextGuideY);
+      } else if (drag.kind === 'resize') {
+        const dx = (e.clientX - drag.startX) / zoom;
+        const dy = (e.clientY - drag.startY) / zoom;
+        const { x, y, width, height } = drag.initialRect;
+        let nx = x;
+        let ny = y;
+        let nw = width;
+        let nh = height;
+        const h = drag.handle;
+        if (h.includes('e')) nw = Math.max(24, width + dx);
+        if (h.includes('s')) nh = Math.max(16, height + dy);
+        if (h.includes('w')) {
+          const nextW = Math.max(24, width - dx);
+          nx = x + (width - nextW);
+          nw = nextW;
+        }
+        if (h.includes('n')) {
+          const nextH = Math.max(16, height - dy);
+          ny = y + (height - nextH);
+          nh = nextH;
+        }
+        setDeck((prev) => ({
+          ...prev,
+          slides: prev.slides.map((s, si) =>
+            si === activeSlideIndex
+              ? {
+                  ...s,
+                  elements: s.elements.map((el) =>
+                    el.id === drag.elementId
+                      ? { ...el, x: Math.round(nx), y: Math.round(ny), width: Math.round(nw), height: Math.round(nh) }
+                      : el
+                  ),
+                }
+              : s
+          ),
+        }));
+      } else if (drag.kind === 'rotate') {
+        const angle = (Math.atan2(e.clientY - drag.centerY, e.clientX - drag.centerX) * 180) / Math.PI + 90;
+        const snapped = e.shiftKey ? Math.round(angle / 15) * 15 : Math.round(angle);
+        setDeck((prev) => ({
+          ...prev,
+          slides: prev.slides.map((s, si) =>
+            si === activeSlideIndex
+              ? {
+                  ...s,
+                  elements: s.elements.map((el) =>
+                    el.id === drag.elementId ? { ...el, rotation: snapped } : el
+                  ),
+                }
+              : s
+          ),
+        }));
+      }
+    };
+
+    const onUp = () => {
+      if (dragRef.current) {
+        dragRef.current = null;
+        setSmartGuideX(null);
+        setSmartGuideY(null);
+        scheduleAutoSave();
+      }
+    };
+
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, [activeSlideIndex, preferences.gridSize, preferences.showSmartGuides, preferences.snapToGrid, scheduleAutoSave, zoom]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (showPreview || showExport || showIconModal || assetPickerMode) return;
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        persistDeck();
+        showToast('Presentation saved.');
+        return;
+      }
+
+      if (isInput || editingTextId) return;
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        handleDuplicateSelected();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c') {
+        const picked = activeSlide.elements.filter((el) => selectedIds.includes(el.id));
+        if (picked.length > 0) setClipboard(JSON.parse(JSON.stringify(picked)));
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
+        if (clipboard.length > 0) {
