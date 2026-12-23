@@ -349,3 +349,119 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
 
             <div className="pt-3 border-t border-[#e4dee9] space-y-2">
               <button
+                type="button"
+                onClick={() => onApplyBgToAll(slide.background)}
+                className="w-full py-2 px-3 text-xs font-semibold text-[#1c1921] border border-[#e4dee9] hover:bg-[#faf9f7] rounded-lg cursor-pointer"
+              >
+                Apply background to all slides
+              </button>
+              <button
+                type="button"
+                onClick={onSaveAsCustomTheme}
+                className="w-full py-2 px-3 text-xs font-semibold text-[#4c1d95] bg-[#ede9fe] hover:bg-[#ddd6fe] rounded-lg cursor-pointer"
+              >
+                Save palette as custom theme
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'design' && !selected && !multi && (
+          <div className="py-10 text-center space-y-2">
+            <p className="text-sm font-medium text-[#1c1921]">No object selected</p>
+            <p className="text-xs text-[#6f667d] leading-relaxed">
+              Click any text, shape, image, chart, or table on the canvas to edit its properties. Hold Shift to select multiple objects.
+            </p>
+          </div>
+        )}
+
+        {activeTab === 'design' && multi && (
+          <div className="space-y-4">
+            <div className="text-xs font-semibold text-[#4c1d95] bg-[#ede9fe] px-3 py-2 rounded-lg tabular-nums">
+              {selectedElements.length} objects selected
+            </div>
+            <div>
+              <SectionTitle>Align selection</SectionTitle>
+              <div className="grid grid-cols-6 gap-1">
+                {[
+                  { mode: 'left' as const, Icon: AlignStartHorizontal, title: 'Align left' },
+                  { mode: 'centerH' as const, Icon: AlignCenterHorizontal, title: 'Align center' },
+                  { mode: 'right' as const, Icon: AlignEndHorizontal, title: 'Align right' },
+                  { mode: 'top' as const, Icon: AlignStartVertical, title: 'Align top' },
+                  { mode: 'centerV' as const, Icon: AlignCenterVertical, title: 'Align middle' },
+                  { mode: 'bottom' as const, Icon: AlignEndVertical, title: 'Align bottom' },
+                ].map(({ mode, Icon, title }) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    title={title}
+                    onClick={() => onAlign(mode)}
+                    className="p-2 rounded border border-[#e4dee9] hover:bg-[#f4f1f8] flex items-center justify-center cursor-pointer"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-[#1c1921]" />
+                  </button>
+                ))}
+              </div>
+            </div>
+            {selectedElements.length >= 3 && (
+              <div>
+                <SectionTitle>Distribute spacing</SectionTitle>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onDistribute('horizontal')}
+                    className="py-1.5 text-xs font-medium border border-[#e4dee9] hover:bg-[#f4f1f8] rounded-md cursor-pointer"
+                  >
+                    Horizontal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDistribute('vertical')}
+                    className="py-1.5 text-xs font-medium border border-[#e4dee9] hover:bg-[#f4f1f8] rounded-md cursor-pointer"
+                  >
+                    Vertical
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="pt-3 border-t border-[#e4dee9] flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onDuplicateSelected}
+                className="flex-1 py-2 text-xs font-semibold border border-[#e4dee9] hover:bg-[#f4f1f8] rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" /> Duplicate
+              </button>
+              <button
+                type="button"
+                onClick={onDeleteSelected}
+                className="flex-1 py-2 text-xs font-semibold text-[#991b1b] bg-[#fef2f2] hover:bg-[#fee2e2] rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Delete
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'design' && selected && (
+          <div className="space-y-5">
+            {/* Common Actions Row */}
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#e4dee9]">
+              <span className="text-xs font-semibold capitalize text-[#1c1921]">{selected.type}</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  title={selected.locked ? 'Unlock object' : 'Lock object'}
+                  onClick={() => onUpdateElement(selected.id, { locked: !selected.locked }, true)}
+                  className="p-1.5 rounded hover:bg-[#f4f1f8] text-[#4a4354] cursor-pointer"
+                >
+                  {selected.locked ? <Lock className="w-3.5 h-3.5 text-[#6d28d9]" /> : <Unlock className="w-3.5 h-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  title="Duplicate (Ctrl+D)"
+                  onClick={onDuplicateSelected}
+                  className="p-1.5 rounded hover:bg-[#f4f1f8] text-[#4a4354] cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
