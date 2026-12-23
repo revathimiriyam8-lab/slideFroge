@@ -105,3 +105,110 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
+  return (
+    <div className="max-w-3xl space-y-8">
+      <div>
+        <h1 className="font-display text-3xl font-bold tracking-tight text-[#1c1921]">
+          Settings
+        </h1>
+        <p className="mt-1 text-sm text-[#6f667d]">
+          Manage your profile, default slide dimensions, editor preferences, and local JSON backups.
+        </p>
+      </div>
+
+      {/* User Profile */}
+      <form
+        onSubmit={handleSaveProfile}
+        className="bg-white border border-[#e4dee9] rounded-xl p-6 space-y-4"
+      >
+        <h2 className="font-display text-lg font-bold text-[#1c1921]">User profile</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Display name</label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-3.5 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Email</label>
+            <input
+              type="email"
+              disabled
+              value={user.email}
+              className="w-full px-3.5 py-2 text-sm bg-[#f4f1f8] border border-[#e4dee9] rounded-lg text-[#6f667d]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Role / title</label>
+            <input
+              type="text"
+              value={roleTitle}
+              onChange={(e) => setRoleTitle(e.target.value)}
+              className="w-full px-3.5 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Bio</label>
+            <input
+              type="text"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              placeholder="Optional short bio"
+              className="w-full px-3.5 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+            />
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={profileSaving}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg cursor-pointer"
+          >
+            {profileSaving && <Loader2 className="w-4 h-4 animate-spin" />}
+            Save profile
+          </button>
+          {profileMessage && <span className="text-xs text-[#4c1d95] font-medium">{profileMessage}</span>}
+        </div>
+      </form>
+
+      {/* Editor Preferences */}
+      <form
+        onSubmit={handleSavePrefs}
+        className="bg-white border border-[#e4dee9] rounded-xl p-6 space-y-5"
+      >
+        <h2 className="font-display text-lg font-bold text-[#1c1921]">Editor &amp; defaults</h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Default slide dimensions</label>
+            <select
+              value={prefs.defaultDimensionPreset}
+              onChange={(e) =>
+                setPrefs((p) => ({
+                  ...p,
+                  defaultDimensionPreset: e.target.value as UserPreferences['defaultDimensionPreset'],
+                }))
+              }
+              className="w-full px-3 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+            >
+              <option value="widescreen">Widescreen 16:9 (1280 × 720)</option>
+              <option value="standard">Standard 4:3 (960 × 720)</option>
+              <option value="custom">Custom size</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#4a4354] mb-1">Default starter theme</label>
+            <select
+              value={prefs.defaultThemeId}
+              onChange={(e) => setPrefs((p) => ({ ...p, defaultThemeId: e.target.value }))}
+              className="w-full px-3 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+            >
+              {allThemes.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
