@@ -144,3 +144,149 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
   const deckRef = useRef(deck);
   deckRef.current = deck;
 
+  const theme =
+    deck.themeSnapshot || resolveTheme(deck.themeId, customThemes);
+  const slides = deck.slides;
+  const activeSlide = slides[activeSlideIndex] || slides[0];
+  const selectedElements = activeSlide.elements.filter((el) => selectedIds.includes(el.id));
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 2400);
+  }, []);
+
+  const fitCanvasToViewport = useCallback(() => {
+    if (!stageRef.current) return;
+    const rect = stageRef.current.getBoundingClientRect();
+    const availW = Math.max(300, rect.width - 72);
+    const availH = Math.max(200, rect.height - 72);
+    const sx = availW / deck.dimensions.width;
+    const sy = availH / deck.dimensions.height;
+    setZoom(Math.max(0.3, Math.min(1.2, Number(Math.min(sx, sy).toFixed(2)))));
+  }, [deck.dimensions]);
+
+  useEffect(() => {
+    fitCanvasToViewport();
+    const onResize = () => fitCanvasToViewport();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [fitCanvasToViewport]);
+
+  const persistDeck = useCallback(async (targetDeck?: Presentation) => {
+    const payload = targetDeck || deckRef.current;
+    setSaveStatus('saving');
+    try {
+      const res = await api.presentations.update(payload.id, {
+        title: payload.title,
+        description: payload.description,
+        category: payload.category,
+        themeId: payload.themeId,
+        themeSnapshot: payload.themeSnapshot,
+        dimensions: payload.dimensions,
+        slides: payload.slides,
+      });
+      isDirtyRef.current = false;
+      setSaveStatus('saved');
+      onSaved(res.presentation);
+    } catch {
+      setSaveStatus('error');
+    }
+  }, [onSaved]);
+
+  const scheduleAutoSave = useCallback(() => {
+    isDirtyRef.current = true;
+    setSaveStatus('dirty');
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    const delayMs = Math.max(1000, (preferences.autoSaveSeconds || 3) * 1000);
+    saveTimerRef.current = window.setTimeout(() => {
+      persistDeck();
+    }, delayMs);
+  }, [persistDeck, preferences.autoSaveSeconds]);
+
+  useEffect(() => {
+    return () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  const pushHistory = useCallback((currentSlides: Slide[]) => {
+    setHistoryPast((prev) => [...prev.slice(-49), JSON.parse(JSON.stringify(currentSlides))]);
+    setHistoryFuture([]);
+  }, []);
+
+  const updateSlides = useCallback(
+    (updater: (prevSlides: Slide[]) => Slide[], commitHistory = true) => {
+      setDeck((prev) => {
+        if (commitHistory) pushHistory(prev.slides);
+        return { ...prev, slides: updater(prev.slides) };
+      });
+      scheduleAutoSave();
+    },
+    [pushHistory, scheduleAutoSave]
+  );
+
+  const handleUndo = useCallback(() => {
+    if (historyPast.length === 0) return;
+    const previous = historyPast[historyPast.length - 1];
+    setHistoryPast((p) => p.slice(0, -1));
+    setHistoryFuture((f) => [JSON.parse(JSON.stringify(deckRef.current.slides)), ...f.slice(0, 49)]);
+    setDeck((prev) => ({ ...prev, slides: previous }));
+    setSelectedIds([]);
+    setEditingTextId(null);
+    scheduleAutoSave();
+  }, [historyPast, scheduleAutoSave]);
+
+  const handleRedo = useCallback(() => {
+    if (historyFuture.length === 0) return;
+    const next = historyFuture[0];
+    setHistoryFuture((f) => f.slice(1));
+    setHistoryPast((p) => [...p.slice(-49), JSON.parse(JSON.stringify(deckRef.current.slides))]);
+    setDeck((prev) => ({ ...prev, slides: next }));
+    setSelectedIds([]);
+    setEditingTextId(null);
+    scheduleAutoSave();
+  }, [historyFuture, scheduleAutoSave]);
+
+  const updateActiveSlide = useCallback(
+    (patch: Partial<Slide>, commitHistory = true) => {
+      updateSlides(
+        (prevSlides) =>
+          prevSlides.map((s, idx) => (idx === activeSlideIndex ? { ...s, ...patch } : s)),
+        commitHistory
+      );
+    },
+    [activeSlideIndex, updateSlides]
+  );
+
+  const updateElement = useCallback(
+    (id: string, patch: Partial<SlideElement>, commitHistory = true) => {
+      updateSlides(
+        (prevSlides) =>
+          prevSlides.map((s, idx) =>
+            idx === activeSlideIndex
+              ? {
+                  ...s,
+                  elements: s.elements.map((el) =>
+                    el.id === id ? ({ ...el, ...patch } as SlideElement) : el
+                  ),
+                }
+              : s
+          ),
+        commitHistory
+      );
+    },
+    [activeSlideIndex, updateSlides]
+  );
+
+  const insertElements = (newEls: SlideElement[]) => {
+    updateActiveSlide(
+      { elements: [...activeSlide.elements, ...newEls] },
+      true
+    );
+    setSelectedIds(newEls.map((e) => e.id));
+    setInspectorTab('design');
+  };
+
+  const handleAddSlide = () => {
