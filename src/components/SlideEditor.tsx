@@ -1163,3 +1163,149 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
                                   className={`absolute w-3 h-3 bg-white border-2 border-[#6d28d9] rounded-sm pointer-events-auto ${posClass}`}
                                 />
                               ))}
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom Stage Bar: Dimensions + Notes shortcut + Zoom */}
+          <div className="h-10 shrink-0 bg-white border-t border-[#e4dee9] px-4 flex items-center justify-between gap-4 text-xs text-[#6f667d]">
+            <div className="flex items-center gap-3 tabular-nums">
+              <span>
+                Slide {activeSlideIndex + 1} / {slides.length}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono">
+                {deck.dimensions.width} × {deck.dimensions.height} px
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.max(0.25, Number((z - 0.1).toFixed(2))))}
+                aria-label="Zoom out"
+                className="p-1 rounded hover:bg-[#f4f1f8] cursor-pointer"
+              >
+                <ZoomOut className="w-3.5 h-3.5" />
+              </button>
+              <span className="font-mono tabular-nums w-11 text-center text-[#1c1921]">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.min(2, Number((z + 0.1).toFixed(2))))}
+                aria-label="Zoom in"
+                className="p-1 rounded hover:bg-[#f4f1f8] cursor-pointer"
+              >
+                <ZoomIn className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={fitCanvasToViewport}
+                className="ml-1 px-2 py-0.5 rounded border border-[#e4dee9] hover:bg-[#f4f1f8] text-[#1c1921] cursor-pointer"
+              >
+                Fit
+              </button>
+            </div>
+          </div>
+        </main>
+
+        {/* RIGHT: Properties Inspector */}
+        <EditorInspector
+          activeTab={inspectorTab}
+          onTabChange={setInspectorTab}
+          slide={activeSlide}
+          selectedElements={selectedElements}
+          onUpdateElement={updateElement}
+          onUpdateSlide={updateActiveSlide}
+          onApplyBgToAll={handleApplyBgToAll}
+          onLayerAction={handleLayerAction}
+          onAlign={handleAlign}
+          onDistribute={handleDistribute}
+          onDuplicateSelected={handleDuplicateSelected}
+          onDeleteSelected={handleDeleteSelected}
+          onOpenAssetPicker={(target) => setAssetPickerMode(target)}
+          onSaveAsCustomTheme={handleSaveAsCustomTheme}
+        />
+      </div>
+
+      {/* Icon Picker Modal */}
+      {showIconModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1921]/50 p-4"
+          onClick={() => setShowIconModal(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white border border-[#e4dee9] rounded-xl p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-bold">Insert vector icon</h3>
+              <button
+                type="button"
+                onClick={() => setShowIconModal(false)}
+                className="p-1.5 rounded hover:bg-[#f4f1f8] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <input
+              type="text"
+              value={iconQuery}
+              onChange={(e) => setIconQuery(e.target.value)}
+              placeholder="Search icons..."
+              className="w-full px-3 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg mb-4"
+            />
+            <div className="grid grid-cols-6 gap-2 max-h-64 overflow-y-auto">
+              {filteredIcons.map((iconName) => {
+                const IconComp = LUCIDE_ICON_MAP[iconName];
+                if (!IconComp) return null;
+                return (
+                  <button
+                    key={iconName}
+                    type="button"
+                    title={iconName}
+                    onClick={() => {
+                      insertElements([createIconElement(iconName, theme)]);
+                      setShowIconModal(false);
+                    }}
+                    className="p-3 rounded-lg border border-[#e4dee9] hover:border-[#6d28d9] hover:bg-[#ede9fe]/40 flex items-center justify-center cursor-pointer"
+                  >
+                    <IconComp className="w-5 h-5 text-[#1c1921]" />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Asset Picker Modal */}
+      {assetPickerMode && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1921]/50 p-4"
+          onClick={() => setAssetPickerMode(null)}
+        >
+          <div
+            className="w-full max-w-2xl bg-white border border-[#e4dee9] rounded-xl p-6 shadow-xl max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg font-bold">
+                {assetPickerMode === 'slideBg'
+                  ? 'Select slide background image'
+                  : assetPickerMode === 'imageReplace'
+                    ? 'Replace image'
+                    : 'Insert image'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setAssetPickerMode(null)}
+                className="p-1.5 rounded hover:bg-[#f4f1f8] cursor-pointer"
