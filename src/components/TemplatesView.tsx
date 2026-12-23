@@ -86,3 +86,91 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
           </p>
         </div>
 
+        <div className="flex flex-wrap items-center gap-1.5">
+          {['All', ...TEMPLATE_CATEGORIES].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+                selectedCategory === cat
+                  ? 'bg-[#6d28d9] text-white'
+                  : 'bg-white border border-[#e4dee9] text-[#4a4354] hover:bg-[#f4f1f8]'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filteredTemplates.map((tpl) => (
+            <div
+              key={tpl.id}
+              className="bg-white border border-[#e4dee9] rounded-xl overflow-hidden flex flex-col hover:border-[#b5a6c7] transition-colors"
+            >
+              <div className="aspect-[16/9] bg-[#f4f1f8] border-b border-[#e4dee9] overflow-hidden relative">
+                <ScaledSlideFrame
+                  slide={tpl.slides[0]}
+                  dimensions={tpl.dimensions}
+                />
+              </div>
+              <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                <div>
+                  <div className="text-xs font-medium text-[#6d28d9]">
+                    {tpl.category} · {tpl.slides.length} slides
+                  </div>
+                  <h3 className="mt-1 font-display text-base font-semibold text-[#1c1921]">
+                    {tpl.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#6f667d] leading-relaxed">{tpl.description}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onUseTemplate(tpl)}
+                  className="w-full py-2 px-3 text-xs font-semibold text-[#1c1921] bg-[#f4f1f8] hover:bg-[#ede9fe] hover:text-[#4c1d95] rounded-lg transition-colors cursor-pointer"
+                >
+                  Use template
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-5 pt-6 border-t border-[#e4dee9]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-[#1c1921]">Visual themes</h2>
+            <p className="text-sm text-[#6f667d]">Built-in palettes and custom themes saved to your account.</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowThemeForm((v) => !v)}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg transition-colors self-start cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            New custom theme
+          </button>
+        </div>
+
+        {showThemeForm && (
+          <form
+            onSubmit={handleSaveTheme}
+            className="bg-white border border-[#e4dee9] rounded-xl p-5 space-y-4 max-w-2xl"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-[#4a4354] mb-1">Theme name</label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Mulberry Studio"
+                  className="w-full px-3 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-[#4a4354] mb-1">Description</label>
+                <input
