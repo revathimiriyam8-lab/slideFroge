@@ -154,3 +154,80 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               </p>
             </button>
 
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={handleExportCurrentPng}
+              className="p-4 border border-[#e4dee9] hover:border-[#6d28d9] hover:bg-[#faf9f7] rounded-xl text-left transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <div className="w-9 h-9 rounded-lg bg-[#f4f1f8] text-[#1c1921] flex items-center justify-center mb-3">
+                {busy === 'png-one' ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImageIcon className="w-4 h-4" />}
+              </div>
+              <div className="text-sm font-semibold text-[#1c1921]">Current Slide as PNG</div>
+              <p className="mt-1 text-xs text-[#6f667d] leading-relaxed">
+                Exports Slide {activeSlideIndex + 1} at 2× resolution using client-side Canvas rendering.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={handleExportAllPng}
+              className="p-4 border border-[#e4dee9] hover:border-[#6d28d9] hover:bg-[#faf9f7] rounded-xl text-left transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <div className="w-9 h-9 rounded-lg bg-[#f4f1f8] text-[#1c1921] flex items-center justify-center mb-3">
+                {busy === 'png-all' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              </div>
+              <div className="text-sm font-semibold text-[#1c1921]">All Slides as PNGs</div>
+              <p className="mt-1 text-xs text-[#6f667d] leading-relaxed">
+                Downloads each slide individually at high resolution for social posts or handouts.
+              </p>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="mt-4 w-full py-2.5 px-4 border border-[#e4dee9] hover:bg-[#f4f1f8] rounded-lg text-sm font-semibold text-[#1c1921] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Printer className="w-4 h-4" />
+            Open print-friendly slide layout
+          </button>
+
+          {statusMessage && (
+            <div className="mt-4 px-3.5 py-2.5 text-xs font-medium text-[#4c1d95] bg-[#ede9fe] rounded-lg">
+              {statusMessage}
+            </div>
+          )}
+          {error && (
+            <div className="mt-4 px-3.5 py-2.5 text-xs font-medium text-[#991b1b] bg-[#fef2f2] border border-[#fecaca] rounded-lg">
+              {error}
+            </div>
+          )}
+
+          <div className="mt-5 pt-4 border-t border-[#e4dee9] text-xs text-[#6f667d] leading-relaxed">
+            <strong className="font-semibold text-[#4a4354]">Export fidelity note:</strong> JSON preserves 100% of editable slide data. PDF uses standard Helvetica/Times/Courier metrics and stepped gradient bands, and vector icon glyphs render as simplified circular monogram badges in PDF and PNG exports. Use the browser Print layout (Save as PDF) for exact webfont and Lucide icon fidelity.
+          </div>
+        </div>
+      </div>
+
+      {/* Dedicated print-only slide sheet */}
+      <div className="hidden sf-print-only">
+        {presentation.slides.map((slide, idx) => (
+          <div key={slide.id} className="sf-print-slide-page p-2">
+            <SlideRenderer
+              slide={slide}
+              dimensions={presentation.dimensions}
+              scale={Math.min(0.76, 940 / presentation.dimensions.width)}
+            />
+            {slide.notes && (
+              <div className="mt-2 pt-2 border-t border-[#e4dee9] text-xs text-[#4a4354]">
+                <strong>Slide {idx + 1} Notes:</strong> {slide.notes}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
