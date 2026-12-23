@@ -174,3 +174,90 @@ export const TemplatesView: React.FC<TemplatesViewProps> = ({
               <div>
                 <label className="block text-xs font-semibold text-[#4a4354] mb-1">Description</label>
                 <input
+                  type="text"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Optional note"
+                  className="w-full px-3 py-2 text-sm bg-[#faf9f7] border border-[#e4dee9] rounded-lg"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                { label: 'Background', value: bgColor, set: setBgColor },
+                { label: 'Surface', value: surfaceColor, set: setSurfaceColor },
+                { label: 'Accent', value: accentColor, set: setAccentColor },
+                { label: 'Text', value: textColor, set: setTextColor },
+              ].map((c) => (
+                <label key={c.label} className="block text-xs font-medium text-[#4a4354]">
+                  {c.label}
+                  <div className="mt-1 flex items-center gap-2 border border-[#e4dee9] rounded-lg px-2 py-1.5 bg-[#faf9f7]">
+                    <input
+                      type="color"
+                      value={c.value}
+                      onChange={(e) => c.set(e.target.value)}
+                      className="w-6 h-6 rounded cursor-pointer border-0 bg-transparent p-0"
+                    />
+                    <span className="font-mono text-[11px] tabular-nums">{c.value}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+            {error && <div className="text-xs text-[#991b1b]">{error}</div>}
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="px-4 py-2 text-xs font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg cursor-pointer"
+              >
+                Save theme
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowThemeForm(false)}
+                className="px-3 py-2 text-xs font-medium text-[#6f667d] hover:bg-[#f4f1f8] rounded-lg cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[...customThemes, ...BUILT_IN_THEMES].map((theme) => (
+            <div
+              key={theme.id}
+              className="bg-white border border-[#e4dee9] rounded-xl p-4 flex flex-col justify-between gap-3"
+            >
+              <div>
+                <div className="h-14 rounded-lg border border-black/5 overflow-hidden flex">
+                  <div className="flex-1" style={{ backgroundColor: theme.palette.background }} />
+                  <div className="w-10" style={{ backgroundColor: theme.palette.surface }} />
+                  <div className="w-10" style={{ backgroundColor: theme.palette.accent }} />
+                  <div className="w-10" style={{ backgroundColor: theme.palette.text }} />
+                </div>
+                <div className="mt-3 flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-[#1c1921]">{theme.name}</h3>
+                  <span className="text-[11px] text-[#6f667d]">
+                    {theme.isCustom ? 'Custom' : 'Built-in'}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-[#6f667d]">{theme.description}</p>
+              </div>
+              {theme.isCustom && (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteTheme(theme.id)}
+                  className="self-end inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#991b1b] hover:bg-[#fef2f2] rounded-md cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
