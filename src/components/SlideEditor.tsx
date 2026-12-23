@@ -581,3 +581,148 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
         if (picked.length > 0) setClipboard(JSON.parse(JSON.stringify(picked)));
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
         if (clipboard.length > 0) {
+          e.preventDefault();
+          const pasted = clipboard.map((el) => cloneElement(el, 24));
+          updateActiveSlide({ elements: [...activeSlide.elements, ...pasted] }, true);
+          setSelectedIds(pasted.map((p) => p.id));
+        }
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedIds.length > 0) {
+          e.preventDefault();
+          handleDeleteSelected();
+        }
+      } else if (e.key === 'Escape') {
+        setSelectedIds([]);
+        setShowShapesMenu(false);
+        setShowBlocksMenu(false);
+      } else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && selectedIds.length > 0) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 2;
+        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+        updateActiveSlide(
+          {
+            elements: activeSlide.elements.map((el) =>
+              selectedIds.includes(el.id) && !el.locked ? { ...el, x: el.x + dx, y: el.y + dy } : el
+            ),
+          },
+          false
+        );
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activeSlide.elements,
+    assetPickerMode,
+    clipboard,
+    editingTextId,
+    handleDeleteSelected,
+    handleDuplicateSelected,
+    handleRedo,
+    handleUndo,
+    persistDeck,
+    selectedIds,
+    showExport,
+    showIconModal,
+    showPreview,
+    showToast,
+    updateActiveSlide,
+  ]);
+
+  const startMoveElement = (e: React.MouseEvent, el: SlideElement) => {
+    e.stopPropagation();
+    if (el.locked) {
+      setSelectedIds([el.id]);
+      return;
+    }
+    let nextSelection: string[];
+    if (e.shiftKey) {
+      nextSelection = selectedIds.includes(el.id)
+        ? selectedIds.filter((id) => id !== el.id)
+        : [...selectedIds, el.id];
+    } else {
+      nextSelection = selectedIds.includes(el.id) ? selectedIds : [el.id];
+    }
+    setSelectedIds(nextSelection);
+    setInspectorTab('design');
+    setShowShapesMenu(false);
+    setShowBlocksMenu(false);
+
+    const initialPositions: Record<string, { x: number; y: number }> = {};
+    for (const item of activeSlide.elements) {
+      if (nextSelection.includes(item.id) && !item.locked) {
+        initialPositions[item.id] = { x: item.x, y: item.y };
+      }
+    }
+    pushHistory(deck.slides);
+    dragRef.current = {
+      kind: 'move',
+      startX: e.clientX,
+      startY: e.clientY,
+      initialPositions,
+    };
+  };
+
+  const startResize = (
+    e: React.MouseEvent,
+    el: SlideElement,
+    handle: 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
+  ) => {
+    e.stopPropagation();
+    pushHistory(deck.slides);
+    dragRef.current = {
+      kind: 'resize',
+      elementId: el.id,
+      handle,
+      startX: e.clientX,
+      startY: e.clientY,
+      initialRect: { x: el.x, y: el.y, width: el.width, height: el.height },
+    };
+  };
+
+  const startRotate = (e: React.MouseEvent, el: SlideElement) => {
+    e.stopPropagation();
+    if (!canvasRef.current) return;
+    const canvasRect = canvasRef.current.getBoundingClientRect();
+    pushHistory(deck.slides);
+    dragRef.current = {
+      kind: 'rotate',
+      elementId: el.id,
+      centerX: canvasRect.left + (el.x + el.width / 2) * zoom,
+      centerY: canvasRect.top + (el.y + el.height / 2) * zoom,
+    };
+  };
+
+  const filteredIcons = ICON_CATALOG.filter((n) =>
+    n.toLowerCase().includes(iconQuery.trim().toLowerCase())
+  );
+
+  const handleBackClick = async () => {
+    if (isDirtyRef.current) {
+      await persistDeck();
+    }
+    onBack();
+  };
+
+  const shapes: { shape: ShapeKind; label: string; Icon: React.FC<{ className?: string }> }[] = [
+    { shape: 'rectangle', label: 'Rectangle', Icon: Square },
+    { shape: 'roundedRect', label: 'Rounded Card', Icon: LayoutGrid },
+    { shape: 'circle', label: 'Circle', Icon: Circle },
+    { shape: 'triangle', label: 'Triangle', Icon: Triangle },
+    { shape: 'diamond', label: 'Diamond', Icon: Diamond },
+    { shape: 'star', label: 'Star', Icon: Star },
+    { shape: 'callout', label: 'Callout', Icon: Type },
+  ];
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-[#faf9f7] text-[#1c1921] overflow-hidden">
+      {/* Top Studio Toolbar */}
+      <header className="h-14 shrink-0 bg-white border-b border-[#e4dee9] px-3 flex items-center justify-between gap-3 z-20">
+        {/* Left: Back + Title + Undo/Redo */}
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={handleBackClick}
+            title="Back to dashboard"
