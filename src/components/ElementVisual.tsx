@@ -598,3 +598,103 @@ export const ElementVisual: React.FC<ElementVisualProps> = ({
       <div
         className="w-full h-full flex items-center justify-center"
         style={{
+          backgroundColor: element.backgroundColor || 'transparent',
+          borderRadius: `${element.borderRadius ?? 12}px`,
+          padding: `${element.padding ?? 8}px`,
+        }}
+      >
+        <IconComp
+          className="w-full h-full"
+          color={element.color}
+          strokeWidth={element.strokeWidth ?? 1.9}
+        />
+      </div>
+    );
+  }
+
+  if (element.type === 'image') {
+    const showFallback = !element.src || imgError;
+    return (
+      <div
+        className="w-full h-full overflow-hidden flex items-center justify-center"
+        style={{
+          borderRadius: `${element.borderRadius ?? 0}px`,
+          border:
+            element.borderWidth && element.borderWidth > 0
+              ? `${element.borderWidth}px solid ${element.borderColor || '#e4dee9'}`
+              : 'none',
+          backgroundColor: showFallback ? '#f4f1f8' : 'transparent',
+        }}
+      >
+        {showFallback ? (
+          <div className="flex flex-col items-center justify-center gap-2 text-[#6f667d] px-4 text-center">
+            <ImageIcon className="w-8 h-8 opacity-60" />
+            <span className="text-xs font-medium">{element.alt || 'Image unavailable'}</span>
+          </div>
+        ) : (
+          <img
+            src={element.src}
+            alt={element.alt}
+            referrerPolicy="no-referrer"
+            draggable={false}
+            onError={() => setImgError(true)}
+            className="w-full h-full select-none pointer-events-none"
+            style={{ objectFit: element.objectFit || 'cover' }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (element.type === 'chart') {
+    return <ChartVisual el={element} />;
+  }
+
+  if (element.type === 'table') {
+    const rows = element.rows || [];
+    const colCount = Math.max(1, ...rows.map((r) => r.length));
+    return (
+      <div
+        className="w-full h-full overflow-hidden rounded-lg"
+        style={{ border: `1px solid ${element.borderColor || '#e4dee9'}` }}
+      >
+        <table className="w-full h-full border-collapse table-fixed">
+          <tbody>
+            {rows.map((row, rIdx) => {
+              const isHeader = element.headerRow && rIdx === 0;
+              return (
+                <tr
+                  key={`row-${rIdx}`}
+                  style={{
+                    backgroundColor: isHeader
+                      ? element.headerBg
+                      : rIdx % 2 === 0
+                        ? element.cellBg
+                        : element.altRowBg,
+                    color: isHeader ? element.headerColor : element.cellColor,
+                    fontWeight: isHeader ? 600 : 400,
+                    fontSize: `${element.fontSize || 15}px`,
+                  }}
+                >
+                  {Array.from({ length: colCount }).map((_, cIdx) => (
+                    <td
+                      key={`cell-${rIdx}-${cIdx}`}
+                      className="px-3.5 py-2 align-middle truncate tabular-nums"
+                      style={{
+                        border: `1px solid ${element.borderColor || '#e4dee9'}`,
+                      }}
+                    >
+                      {row[cIdx] ?? ''}
+                    </td>
+                  ))}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
+  return null;
+};
