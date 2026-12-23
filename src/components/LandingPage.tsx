@@ -281,3 +281,97 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                     slide={tpl.slides[0]}
                     dimensions={tpl.dimensions}
                   />
+                </div>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="text-xs text-[#6d28d9] font-medium">
+                      {tpl.category} · {tpl.slides.length} slides
+                    </div>
+                    <h3 className="mt-1 font-display text-[17px] font-semibold text-[#1c1921]">
+                      {tpl.title}
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-xs text-[#6f667d] leading-relaxed">{tpl.description}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Workflow Band */}
+        <section id="workflow" className="bg-[#f4f1f8] border-t border-[#e4dee9] py-20">
+          <div className="max-w-[1280px] mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+              <div className="lg:col-span-5">
+                <h2 className="font-display text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-[#1c1921]">
+                  From blank canvas to finished PDF in three steps.
+                </h2>
+                <div className="mt-8 space-y-6">
+                  <div className="border-t border-[#d1c7dd] pt-4">
+                    <div className="font-display text-lg font-semibold text-[#1c1921]">
+                      01. Pick dimensions &amp; theme
+                    </div>
+                    <p className="mt-1 text-sm text-[#4a4354]">
+                      Choose 16:9 widescreen, 4:3 standard, or custom dimensions paired with built-in or saved custom themes.
+                    </p>
+                  </div>
+                  <div className="border-t border-[#d1c7dd] pt-4">
+                    <div className="font-display text-lg font-semibold text-[#1c1921]">
+                      02. Compose &amp; organize slides
+                    </div>
+                    <p className="mt-1 text-sm text-[#4a4354]">
+                      Reorder thumbnails, insert uploaded imagery from your asset library, tweak chart series, and record presenter notes.
+                    </p>
+                  </div>
+                  <div className="border-t border-[#d1c7dd] pt-4">
+                    <div className="font-display text-lg font-semibold text-[#1c1921]">
+                      03. Present or export anywhere
+                    </div>
+                    <p className="mt-1 text-sm text-[#4a4354]">
+                      Launch slideshow mode immediately or export editable JSON, crisp PNG slides, and PDF presentations.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="lg:col-span-7">
+                <div className="rounded-xl overflow-hidden border border-[#e4dee9] bg-white aspect-[16/10]">
+                  <img
+                    src={STUDIO_IMAGES.portfolioArch}
+                    alt="Warm architectural plaster gallery representing editorial presentation craft"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-[#1c1921] text-[#d8d2e0] py-10 border-t border-[#383242]">
+        <div className="max-w-[1280px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <BrandLogo dark />
+          <div className="text-xs text-[#9c93aa] flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Log in
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Create account
+            </button>
+            <span aria-hidden="true">·</span>
+            <span>SlideForge Studio</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
