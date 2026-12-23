@@ -726,3 +726,149 @@ export const SlideEditor: React.FC<SlideEditorProps> = ({
             type="button"
             onClick={handleBackClick}
             title="Back to dashboard"
+            className="p-2 rounded-lg text-[#4a4354] hover:bg-[#f4f1f8] hover:text-[#1c1921] shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <input
+            type="text"
+            value={deck.title}
+            onChange={(e) => {
+              setDeck((prev) => ({ ...prev, title: e.target.value }));
+              scheduleAutoSave();
+            }}
+            aria-label="Presentation title"
+            className="font-display text-sm font-bold text-[#1c1921] bg-transparent hover:bg-[#f4f1f8] focus:bg-[#faf9f7] px-2 py-1 rounded-md border border-transparent focus:border-[#6d28d9] focus:outline-none w-44 sm:w-56 truncate"
+          />
+          <div className="hidden lg:flex items-center gap-0.5 pl-2 border-l border-[#e4dee9]">
+            <button
+              type="button"
+              disabled={historyPast.length === 0}
+              onClick={handleUndo}
+              title="Undo (Ctrl+Z)"
+              className="p-1.5 rounded-md hover:bg-[#f4f1f8] disabled:opacity-30 cursor-pointer"
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              disabled={historyFuture.length === 0}
+              onClick={handleRedo}
+              title="Redo (Ctrl+Shift+Z)"
+              className="p-1.5 rounded-md hover:bg-[#f4f1f8] disabled:opacity-30 cursor-pointer"
+            >
+              <Redo2 className="w-4 h-4" />
+            </button>
+          </div>
+          <span className="hidden xl:inline-flex items-center gap-1 text-[11px] text-[#6f667d] pl-2 whitespace-nowrap">
+            {saveStatus === 'saving' && <Loader2 className="w-3 h-3 animate-spin" />}
+            {saveStatus === 'saved' && <Check className="w-3 h-3 text-[#6d28d9]" />}
+            {saveStatus === 'saving'
+              ? 'Saving...'
+              : saveStatus === 'dirty'
+                ? 'Unsaved changes'
+                : saveStatus === 'error'
+                  ? 'Save error'
+                  : 'Saved'}
+          </span>
+        </div>
+
+        {/* Center: Insert Tools */}
+        <div className="flex items-center gap-1 overflow-x-auto py-1">
+          <button
+            type="button"
+            onClick={() => insertElements([createTextElement(theme, 'body')])}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <Type className="w-3.5 h-3.5" /> Text
+          </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowShapesMenu((v) => !v);
+                setShowBlocksMenu(false);
+              }}
+              className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              <Square className="w-3.5 h-3.5" /> Shape
+            </button>
+            {showShapesMenu && (
+              <div className="absolute left-0 top-full mt-1.5 w-44 bg-white border border-[#e4dee9] rounded-xl shadow-lg p-1.5 z-40">
+                {shapes.map(({ shape, label, Icon }) => (
+                  <button
+                    key={shape}
+                    type="button"
+                    onClick={() => {
+                      insertElements([createShapeElement(shape, theme)]);
+                      setShowShapesMenu(false);
+                    }}
+                    className="w-full px-2.5 py-2 text-xs font-medium text-left rounded-lg hover:bg-[#f4f1f8] flex items-center gap-2.5 cursor-pointer"
+                  >
+                    <Icon className="w-3.5 h-3.5 text-[#6d28d9]" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => insertElements([createLineElement(theme, false)])}
+            title="Insert line"
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <Minus className="w-3.5 h-3.5" /> Line
+          </button>
+          <button
+            type="button"
+            onClick={() => insertElements([createLineElement(theme, true)])}
+            title="Insert arrow"
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <ArrowRight className="w-3.5 h-3.5" /> Arrow
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowIconModal(true)}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <Smile className="w-3.5 h-3.5" /> Icon
+          </button>
+          <button
+            type="button"
+            onClick={() => setAssetPickerMode('insert')}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <ImageIcon className="w-3.5 h-3.5" /> Image
+          </button>
+          <button
+            type="button"
+            onClick={() => insertElements([createChartElement(theme)])}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <BarChart3 className="w-3.5 h-3.5" /> Chart
+          </button>
+          <button
+            type="button"
+            onClick={() => insertElements([createTableElement(theme)])}
+            className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+          >
+            <Table2 className="w-3.5 h-3.5" /> Table
+          </button>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                setShowBlocksMenu((v) => !v);
+                setShowShapesMenu(false);
+              }}
+              className="px-2.5 py-1.5 text-xs font-medium rounded-md hover:bg-[#f4f1f8] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" /> Blocks
+            </button>
+            {showBlocksMenu && (
+              <div className="absolute right-0 top-full mt-1.5 w-60 bg-white border border-[#e4dee9] rounded-xl shadow-lg p-1.5 z-40">
