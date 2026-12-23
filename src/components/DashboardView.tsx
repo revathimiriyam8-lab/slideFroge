@@ -286,3 +286,99 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
+                    Create deck
+                  </button>
+                </div>
+              </div>
+
+              {/* Quiet Flat Summary Strip */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 border-y border-[#e4dee9] py-5">
+                <div>
+                  <div className="text-xs text-[#6f667d]">Total projects</div>
+                  <div className="mt-1 font-display text-2xl font-bold text-[#1c1921] tabular-nums">
+                    {presentations.length}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#6f667d]">Total slides</div>
+                  <div className="mt-1 font-display text-2xl font-bold text-[#1c1921] tabular-nums">
+                    {totalSlides}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#6f667d]">Uploaded assets</div>
+                  <div className="mt-1 font-display text-2xl font-bold text-[#1c1921] tabular-nums">
+                    {assets.length}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-[#6f667d]">Saved custom themes</div>
+                  <div className="mt-1 font-display text-2xl font-bold text-[#1c1921] tabular-nums">
+                    {customThemes.length}
+                  </div>
+                </div>
+              </div>
+
+              {notice && (
+                <div
+                  className={`px-4 py-2.5 text-sm font-medium rounded-lg flex items-center justify-between ${
+                    notice.kind === 'error'
+                      ? 'bg-[#fef2f2] border border-[#fecaca] text-[#991b1b]'
+                      : 'bg-[#ede9fe] text-[#4c1d95]'
+                  }`}
+                >
+                  <span>{notice.text}</span>
+                  <button
+                    type="button"
+                    onClick={() => setNotice(null)}
+                    className="text-xs underline ml-4 cursor-pointer"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+
+              {/* Search & Sort Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="relative flex-1 max-w-sm">
+                  <Search className="w-4 h-4 text-[#6f667d] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search presentations..."
+                    className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-[#e4dee9] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#6d28d9]/30 focus:border-[#6d28d9]"
+                  />
+                </div>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                  aria-label="Sort presentations"
+                  className="px-3 py-2 text-sm bg-white border border-[#e4dee9] rounded-lg text-[#1c1921] self-start"
+                >
+                  <option value="updated">Sort: Recently edited</option>
+                  <option value="created">Sort: Date created</option>
+                  <option value="title">Sort: Name (A–Z)</option>
+                  <option value="slides">Sort: Slide count</option>
+                </select>
+              </div>
+
+              {/* Presentations Grid */}
+              {filteredDecks.length === 0 ? (
+                <div className="bg-white border border-[#e4dee9] rounded-xl py-16 px-6 text-center">
+                  <FolderOpen className="w-8 h-8 mx-auto text-[#b5a6c7] mb-3" />
+                  <h3 className="text-sm font-semibold text-[#1c1921]">
+                    {presentations.length === 0
+                      ? 'No presentations yet'
+                      : 'No decks match your search'}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#6f667d]">
+                    {presentations.length === 0
+                      ? 'Create a blank deck or choose a built-in template below.'
+                      : 'Try clearing your search query.'}
+                  </p>
+                  {presentations.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCreate(null)}
+                      className="mt-4 px-4 py-2 text-xs font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg cursor-pointer"
