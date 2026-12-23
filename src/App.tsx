@@ -100,3 +100,104 @@ export default function App() {
 
   const handleCreateDeck = async (payload: Parameters<typeof api.presentations.create>[0]) => {
     const res = await api.presentations.create(payload);
+    setCreateModalTemplate(undefined);
+    await loadWorkspaceData();
+    setActiveDeck(res.presentation);
+  };
+
+  const handleRefreshAssets = useCallback(async () => {
+    const res = await api.assets.list();
+    setAssets(res.assets);
+  }, []);
+
+  const handleRefreshThemes = useCallback(async () => {
+    const res = await api.themes.list();
+    setCustomThemes(res.themes);
+  }, []);
+
+  if (booting) {
+    return (
+      <div className="min-h-screen bg-[#faf9f7] flex items-center justify-center text-[#4a4354] gap-2.5 text-sm">
+        <Loader2 className="w-4 h-4 animate-spin text-[#6d28d9]" />
+        Loading SlideForge...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <LandingPage onOpenAuth={(mode) => setAuthModalMode(mode)} />
+        {authModalMode && (
+          <AuthModal
+            mode={authModalMode}
+            onModeChange={(next) => setAuthModalMode(next)}
+            onClose={() => setAuthModalMode(null)}
+            onSuccess={handleAuthSuccess}
+          />
+        )}
+      </>
+    );
+  }
+
+  if (activeDeck) {
+    return (
+      <SlideEditor
+        initialPresentation={activeDeck}
+        customThemes={customThemes}
+        preferences={preferences}
+        assets={assets}
+        onRefreshAssets={handleRefreshAssets}
+        onThemesChanged={handleRefreshThemes}
+        onSaved={(updated) => {
+          setPresentations((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+        }}
+        onBack={() => {
+          setActiveDeck(null);
+          loadWorkspaceData().catch(() => {});
+        }}
+      />
+    );
+  }
+
+  return (
+    <>
+      <DashboardView
+        user={user}
+        section={section}
+        onSectionChange={setSection}
+        presentations={presentations}
+        customThemes={customThemes}
+        assets={assets}
+        preferences={preferences}
+        onOpenCreate={(tpl) => setCreateModalTemplate(tpl ?? null)}
+        onOpenEditor={(deck) => setActiveDeck(deck)}
+        onPreviewDeck={(deck) => setPreviewDeck(deck)}
+        onRefreshAll={loadWorkspaceData}
+        onRefreshAssets={handleRefreshAssets}
+        onRefreshThemes={handleRefreshThemes}
+        onUserUpdated={setUser}
+        onPreferencesUpdated={setPreferences}
+        onLogout={handleLogout}
+      />
+
+      {createModalTemplate !== undefined && (
+        <CreatePresentationModal
+          customThemes={customThemes}
+          preferences={preferences}
+          initialTemplate={createModalTemplate}
+          onClose={() => setCreateModalTemplate(undefined)}
+          onCreate={handleCreateDeck}
+        />
+      )}
+
+      {previewDeck && (
+        <PresentationPreview
+          presentation={previewDeck}
+          initialSlideIndex={0}
+          onExit={() => setPreviewDeck(null)}
+        />
+      )}
+    </>
+  );
+}
