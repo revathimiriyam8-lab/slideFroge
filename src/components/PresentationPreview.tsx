@@ -84,3 +84,89 @@ export const PresentationPreview: React.FC<PresentationPreviewProps> = ({
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
+    };
+  }, []);
+
+  const progress = slides.length > 0 ? ((index + 1) / slides.length) * 100 : 100;
+
+  return (
+    <div className="fixed inset-0 z-50 bg-[#141118] text-[#faf9f7] flex flex-col">
+      {/* Slim progress bar */}
+      <div className="h-1 bg-[#2b2535] w-full shrink-0">
+        <div
+          className="h-full bg-[#a78bfa] transition-transform origin-left duration-200"
+          style={{ transform: `scaleX(${progress / 100})` }}
+        />
+      </div>
+
+      {/* Main Stage */}
+      <div className="flex-1 flex min-h-0 overflow-hidden">
+        <div className="flex-1 flex items-center justify-center p-6 overflow-hidden relative">
+          {showGrid ? (
+            <div className="w-full h-full max-w-6xl overflow-y-auto py-4">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-display text-lg font-semibold">All Slides</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowGrid(false)}
+                  className="px-3 py-1.5 text-xs font-medium bg-[#2b2535] hover:bg-[#3a3147] rounded-lg cursor-pointer"
+                >
+                  Return to slide
+                </button>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                {slides.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setIndex(idx);
+                      setShowGrid(false);
+                    }}
+                    className={`rounded-lg overflow-hidden border-2 text-left transition-colors cursor-pointer ${
+                      idx === index ? 'border-[#a78bfa]' : 'border-[#322b3d] hover:border-[#6f667d]'
+                    }`}
+                  >
+                    <div className="aspect-[16/9] overflow-hidden bg-[#1c1921]">
+                      <ScaledSlideFrame
+                        slide={s}
+                        dimensions={presentation.dimensions}
+                      />
+                    </div>
+                    <div className="px-2.5 py-2 bg-[#1c1921] text-xs flex items-center justify-between">
+                      <span className="truncate text-[#e4dee9]">{s.title}</span>
+                      <span className="text-[#9c93aa] tabular-nums ml-2">{idx + 1}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="shadow-2xl rounded-sm overflow-hidden">
+              <SlideRenderer
+                slide={activeSlide}
+                dimensions={presentation.dimensions}
+                scale={scale}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Presenter Notes Drawer */}
+        {showNotes && !showGrid && (
+          <aside className="w-[340px] shrink-0 bg-[#1c1921] border-l border-[#322b3d] p-5 flex flex-col">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#a78bfa]">
+                Presenter Notes
+              </h3>
+              <span className="text-xs text-[#9c93aa] tabular-nums">
+                Slide {index + 1} of {slides.length}
+              </span>
+            </div>
+            <div className="text-sm font-medium text-[#faf9f7] mb-3">{activeSlide.title}</div>
+            <div className="flex-1 overflow-y-auto text-sm leading-relaxed text-[#d8d2e0] whitespace-pre-wrap">
+              {activeSlide.notes?.trim()
+                ? activeSlide.notes
+                : 'No presenter notes recorded for this slide.'}
+            </div>
+            {index < slides.length - 1 && (
