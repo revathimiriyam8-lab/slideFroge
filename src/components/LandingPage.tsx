@@ -93,3 +93,97 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                 <span>JSON, PNG &amp; PDF exports</span>
                 <span aria-hidden="true">·</span>
                 <span>Private JSON storage</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 flex flex-col justify-center">
+              <div className="bg-white border border-[#e4dee9] rounded-xl p-4 shadow-sm">
+                <div className="rounded-lg overflow-hidden border border-[#e4dee9] bg-[#f4f1f8] flex items-center justify-center">
+                  <div className="w-full overflow-hidden">
+                    <div className="w-full flex justify-center">
+                      <div className="relative w-full aspect-[16/9] overflow-hidden">
+                        <ScaledSlideFrame
+                          slide={showcaseSlide}
+                          dimensions={activeTemplate.dimensions}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-semibold text-[#1c1921]">{activeTemplate.title}</div>
+                    <div className="text-xs text-[#6f667d] tabular-nums">
+                      {activeTemplate.category} · {activeTemplate.slides.length} slides
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 p-1 bg-[#f4f1f8] rounded-lg">
+                    {[0, 2, 4, 6].map((idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setHeroTemplateIndex(idx)}
+                        className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                          heroTemplateIndex === idx
+                            ? 'bg-white text-[#1c1921] shadow-sm'
+                            : 'text-[#6f667d] hover:text-[#1c1921]'
+                        }`}
+                      >
+                        {BUILT_IN_TEMPLATES[idx].category}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4-column studio summary row below hero */}
+          <div className="mt-16 pt-8 border-t border-[#e4dee9] grid grid-cols-2 lg:grid-cols-4 gap-8">
+            <div>
+              <div className="font-display text-2xl font-bold text-[#1c1921] tabular-nums">3-Pane</div>
+              <div className="mt-1 text-sm text-[#6f667d]">Thumbnails, live canvas, and inspector</div>
+            </div>
+            <div>
+              <div className="font-display text-2xl font-bold text-[#1c1921] tabular-nums">8 Categories</div>
+              <div className="mt-1 text-sm text-[#6f667d]">Editable decks from business to research</div>
+            </div>
+            <div>
+              <div className="font-display text-2xl font-bold text-[#1c1921] tabular-nums">6 Chart Types</div>
+              <div className="mt-1 text-sm text-[#6f667d]">Bar, line, area, pie, and donut data</div>
+            </div>
+            <div>
+              <div className="font-display text-2xl font-bold text-[#1c1921] tabular-nums">4 Exports</div>
+              <div className="mt-1 text-sm text-[#6f667d]">JSON, PNG, server PDF, and print sheets</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Capabilities Bento Section */}
+        <section id="studio" className="bg-white border-y border-[#e4dee9] py-20">
+          <div className="max-w-[1280px] mx-auto px-6">
+            <div className="max-w-2xl mb-12">
+              <h2 className="font-display text-3xl lg:text-4xl font-bold tracking-[-0.025em] text-[#1c1921]">
+                Built for deliberate editing, not slide wrestling.
+              </h2>
+              <p className="mt-3 text-[16px] text-[#4a4354] leading-relaxed">
+                Slide data is stored cleanly as structured JSON separate from rendering, keeping undo/redo, alignment, theme swaps, and exports dependable.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2 bg-[#faf9f7] border border-[#e4dee9] rounded-xl p-8 flex flex-col justify-between gap-8">
+                <div>
+                  <div className="w-10 h-10 rounded-lg bg-[#ede9fe] text-[#6d28d9] flex items-center justify-center mb-5">
+                    <SlidersHorizontal className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-display text-2xl font-bold text-[#1c1921]">
+                    01. Direct-manipulation canvas
+                  </h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[#4a4354] max-w-xl">
+                    Drag, resize with eight handles, rotate, double-click to edit text inline, multi-select with Shift, align and distribute objects, snap to center guides, and step through 50 levels of undo and redo.
+                  </p>
+                </div>
+                <div className="rounded-lg overflow-hidden border border-[#e4dee9] aspect-[16/7] bg-[#f4f1f8]">
+                  <img
+                    src={STUDIO_IMAGES.heroDesk}
