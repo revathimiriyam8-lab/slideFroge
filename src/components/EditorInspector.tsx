@@ -815,3 +815,120 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
                   <label className="inline-flex items-center gap-1.5 cursor-pointer">
                     <input
                       type="checkbox"
+                      checked={selected.arrowEnd}
+                      onChange={(e) => onUpdateElement(selected.id, { arrowEnd: e.target.checked }, true)}
+                      className="accent-[#6d28d9]"
+                    />
+                    End arrow
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {/* ICON PROPERTIES */}
+            {selected.type === 'icon' && (
+              <div className="space-y-3 pt-3 border-t border-[#e4dee9]">
+                <SectionTitle>Icon style</SectionTitle>
+                <div className="grid grid-cols-2 gap-2">
+                  <ColorField
+                    label="Icon color"
+                    value={selected.color}
+                    onChange={(c) => onUpdateElement(selected.id, { color: c }, true)}
+                  />
+                  <ColorField
+                    label="Tile fill"
+                    value={selected.backgroundColor || 'transparent'}
+                    onChange={(c) => onUpdateElement(selected.id, { backgroundColor: c }, true)}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <NumberField
+                    label="SW"
+                    value={selected.strokeWidth}
+                    min={1}
+                    max={4}
+                    step={0.2}
+                    onChange={(v) => onUpdateElement(selected.id, { strokeWidth: v }, true)}
+                  />
+                  <NumberField
+                    label="P"
+                    value={selected.padding ?? 8}
+                    min={0}
+                    max={40}
+                    onChange={(v) => onUpdateElement(selected.id, { padding: v }, true)}
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* IMAGE PROPERTIES */}
+            {selected.type === 'image' && (
+              <div className="space-y-3 pt-3 border-t border-[#e4dee9]">
+                <SectionTitle>Image</SectionTitle>
+                <button
+                  type="button"
+                  onClick={() => onOpenAssetPicker('imageReplace')}
+                  className="w-full py-2 px-3 text-xs font-semibold text-[#1c1921] bg-[#f4f1f8] hover:bg-[#ede9fe] rounded-lg cursor-pointer"
+                >
+                  Replace image from library
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <select
+                    value={selected.objectFit}
+                    onChange={(e) =>
+                      onUpdateElement(
+                        selected.id,
+                        { objectFit: e.target.value as 'cover' | 'contain' },
+                        true
+                      )
+                    }
+                    className="px-2 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                  >
+                    <option value="cover">Cover crop</option>
+                    <option value="contain">Fit inside</option>
+                  </select>
+                  <NumberField
+                    label="R"
+                    value={selected.borderRadius}
+                    min={0}
+                    max={200}
+                    onChange={(v) => onUpdateElement(selected.id, { borderRadius: v }, true)}
+                  />
+                </div>
+                <label className="block">
+                  <span className="text-[11px] text-[#6f667d] block mb-1">Alt description</span>
+                  <input
+                    type="text"
+                    value={selected.alt}
+                    onChange={(e) => onUpdateElement(selected.id, { alt: e.target.value }, false)}
+                    className="w-full px-2.5 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                  />
+                </label>
+              </div>
+            )}
+
+            {/* CHART PROPERTIES */}
+            {selected.type === 'chart' && (
+              <div className="space-y-3 pt-3 border-t border-[#e4dee9]">
+                <SectionTitle>Chart data &amp; style</SectionTitle>
+                <input
+                  type="text"
+                  value={selected.title}
+                  onChange={(e) => updateChart(selected, { title: e.target.value })}
+                  placeholder="Chart title"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                />
+                <select
+                  value={selected.chartType}
+                  onChange={(e) => updateChart(selected, { chartType: e.target.value as ChartKind })}
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                >
+                  <option value="bar">Column Bar</option>
+                  <option value="horizontalBar">Horizontal Bar</option>
+                  <option value="line">Line Chart</option>
+                  <option value="area">Area Chart</option>
+                  <option value="pie">Pie Chart</option>
+                  <option value="donut">Donut Chart</option>
+                </select>
+                <label className="block">
+                  <span className="text-[11px] text-[#6f667d] block mb-1">Labels (comma-separated)</span>
