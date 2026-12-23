@@ -932,3 +932,120 @@ export const EditorInspector: React.FC<EditorInspectorProps> = ({
                 </select>
                 <label className="block">
                   <span className="text-[11px] text-[#6f667d] block mb-1">Labels (comma-separated)</span>
+                  <input
+                    type="text"
+                    value={selected.labels.join(', ')}
+                    onChange={(e) =>
+                      updateChart(selected, {
+                        labels: e.target.value.split(',').map((s) => s.trim()),
+                      })
+                    }
+                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#faf9f7] border border-[#e4dee9] rounded-md"
+                  />
+                </label>
+
+                <div className="space-y-2">
+                  {selected.series.map((ser, si) => (
+                    <div key={`ser-${si}`} className="p-2.5 bg-[#faf9f7] border border-[#e4dee9] rounded-lg space-y-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          value={ser.color}
+                          onChange={(e) => {
+                            const next = [...selected.series];
+                            next[si] = { ...ser, color: e.target.value };
+                            updateChart(selected, { series: next });
+                          }}
+                          className="w-5 h-5 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0"
+                        />
+                        <input
+                          type="text"
+                          value={ser.name}
+                          onChange={(e) => {
+                            const next = [...selected.series];
+                            next[si] = { ...ser, name: e.target.value };
+                            updateChart(selected, { series: next });
+                          }}
+                          className="flex-1 min-w-0 text-xs font-medium bg-white border border-[#e4dee9] rounded px-2 py-1"
+                        />
+                        {selected.series.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateChart(selected, {
+                                series: selected.series.filter((_, idx) => idx !== si),
+                              });
+                            }}
+                            className="p-1 text-[#991b1b] hover:bg-[#fef2f2] rounded cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                      <input
+                        type="text"
+                        value={ser.values.join(', ')}
+                        onChange={(e) => {
+                          const nums = e.target.value
+                            .split(',')
+                            .map((s) => Number(s.trim()))
+                            .map((n) => (Number.isFinite(n) ? n : 0));
+                          const next = [...selected.series];
+                          next[si] = { ...ser, values: nums };
+                          updateChart(selected, { series: next });
+                        }}
+                        placeholder="e.g. 40, 65, 90, 120"
+                        className="w-full px-2 py-1 text-xs font-mono tabular-nums bg-white border border-[#e4dee9] rounded"
+                      />
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateChart(selected, {
+                        series: [
+                          ...selected.series,
+                          {
+                            name: `Series ${selected.series.length + 1}`,
+                            color: '#9333ea',
+                            values: selected.labels.map(() => 50),
+                          },
+                        ],
+                      })
+                    }
+                    className="w-full py-1.5 text-xs font-semibold text-[#4c1d95] bg-[#ede9fe] hover:bg-[#ddd6fe] rounded-md inline-flex items-center justify-center gap-1 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add series
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <ColorField
+                    label="Card fill"
+                    value={selected.backgroundColor}
+                    onChange={(c) => updateChart(selected, { backgroundColor: c })}
+                  />
+                  <ColorField
+                    label="Text color"
+                    value={selected.textColor}
+                    onChange={(c) => updateChart(selected, { textColor: c })}
+                  />
+                </div>
+                <div className="flex flex-wrap gap-3 text-xs">
+                  <label className="inline-flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selected.showGrid}
+                      onChange={(e) => updateChart(selected, { showGrid: e.target.checked })}
+                      className="accent-[#6d28d9]"
+                    />
+                    Grid
+                  </label>
+                  <label className="inline-flex items-center gap-1 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selected.showLegend}
+                      onChange={(e) => updateChart(selected, { showLegend: e.target.checked })}
+                      className="accent-[#6d28d9]"
+                    />
+                    Legend
