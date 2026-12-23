@@ -382,3 +382,99 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       type="button"
                       onClick={() => onOpenCreate(null)}
                       className="mt-4 px-4 py-2 text-xs font-semibold text-white bg-[#6d28d9] hover:bg-[#5b21b6] rounded-lg cursor-pointer"
+                    >
+                      Create your first deck
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredDecks.map((deck) => (
+                    <div
+                      key={deck.id}
+                      className="group bg-white border border-[#e4dee9] rounded-xl overflow-hidden hover:border-[#b5a6c7] transition-colors flex flex-col"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenEditor(deck)}
+                        className="aspect-[16/9] bg-[#f4f1f8] border-b border-[#e4dee9] overflow-hidden relative block w-full text-left cursor-pointer"
+                      >
+                        <ScaledSlideFrame
+                          slide={deck.slides[0]}
+                          dimensions={deck.dimensions}
+                        />
+                      </button>
+
+                      <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                          {renamingId === deck.id ? (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                handleRenameSubmit(deck.id);
+                              }}
+                              className="flex items-center gap-1.5"
+                            >
+                              <input
+                                autoFocus
+                                type="text"
+                                value={renameDraft}
+                                onChange={(e) => setRenameDraft(e.target.value)}
+                                onBlur={() => handleRenameSubmit(deck.id)}
+                                className="flex-1 min-w-0 px-2 py-1 text-sm font-semibold border border-[#6d28d9] rounded"
+                              />
+                            </form>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => onOpenEditor(deck)}
+                              className="font-display text-base font-bold text-[#1c1921] hover:text-[#6d28d9] text-left truncate block w-full cursor-pointer"
+                            >
+                              {deck.title}
+                            </button>
+                          )}
+                          <div className="mt-1 text-xs text-[#6f667d] tabular-nums">
+                            {deck.category} · {deck.slides.length} slide{deck.slides.length === 1 ? '' : 's'} · Updated {new Date(deck.updatedAt).toLocaleDateString()}
+                          </div>
+                        </div>
+
+                        {confirmDeleteId === deck.id ? (
+                          <div className="flex items-center justify-between pt-2 border-t border-[#f0ebf5] text-xs">
+                            <span className="text-[#991b1b] font-medium">Delete permanently?</span>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="text-[#6f667d] hover:underline cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(deck.id)}
+                                className="px-2 py-1 bg-[#dc2626] text-white rounded font-semibold cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between pt-2 border-t border-[#f0ebf5]">
+                            <button
+                              type="button"
+                              onClick={() => onPreviewDeck(deck)}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#6d28d9] hover:text-[#5b21b6] cursor-pointer"
+                            >
+                              <Play className="w-3.5 h-3.5" />
+                              Present
+                            </button>
+                            <div className="flex items-center gap-0.5">
+                              <button
+                                type="button"
+                                title="Rename"
+                                onClick={() => {
+                                  setRenamingId(deck.id);
+                                  setRenameDraft(deck.title);
+                                }}
+                                className="p-1.5 rounded hover:bg-[#f4f1f8] text-[#6f667d] hover:text-[#1c1921] cursor-pointer"
+                              >
